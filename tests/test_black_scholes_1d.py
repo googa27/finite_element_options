@@ -15,6 +15,10 @@ from finite_element_options.space.mesh import create_mesh  # noqa: E402
 from finite_element_options.space.solver import SpaceSolver  # noqa: E402
 from finite_element_options.space.boundary import DirichletBC  # noqa: E402
 from finite_element_options.time_integration.stepper import ThetaScheme  # noqa: E402
+from finite_element_options.transform import (  # noqa: E402
+    CoordinateTransform,
+    TimeToMaturity,
+)
 
 
 def test_black_scholes_price():
@@ -65,3 +69,31 @@ def test_black_scholes_dirichlet_matches_price():
     variance = dh.mean_variance(th_phys, np.zeros_like(spots))
     expected = bsopt.call(th_phys, spots, variance)
     np.testing.assert_allclose(dirichlet_vals, expected)
+
+
+def test_time_to_maturity_transform_keeps_boundary_at_the_remaining_maturity():
+    """The transform maps coefficient time only; boundary prices use the solver time."""
+    dh = DynamicsParametersBlackScholes(r=0.05, q=0.0, sig=0.2)
+    option = EuropeanOptionBs(k=1.0, q=dh.q, mkt=Market(r=dh.r))
+    mesh, cfg = create_mesh([1.5], 6)
+    space = SpaceSolver(
+        mesh,
+        dh,
+        option,
+        is_call=True,
+        config=cfg,
+        transform=CoordinateTransform(time=TimeToMaturity(1.0)),
+    )
+    values = ThetaScheme(theta=0.5).solve(
+        np.linspace(0.0, 1.0, 41),
+        space,
+        boundary_condition=DirichletBC(["s_min", "s_max"]),
+    )
+
+    spots = space.Vh.doflocs[0]
+    near_edge = spots > 1.3
+    np.testing.assert_allclose(
+        values[-1][near_edge],
+        option.call(1.0, spots[near_edge], dh.sig**2),
+        atol=1e-4,
+    )

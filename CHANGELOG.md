@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Markov AR(2) hold-out forecasts now apply the AR terms to deviations from the
+  lagged regime means and mix over joint regimes, matching the statsmodels
+  one-step likelihood. The stored volatility benchmark predates this change.
+- The volatility promotion gate requires a 5% QLIKE improvement for negative
+  QLIKE too; it promoted a challenger at -1.00 against a baseline at -1.04.
+- `SpaceSolver.dirichlet` prices boundaries at the solver's time to maturity under
+  a `TimeToMaturity` transform, and Heston-3D boundaries discount at the expected
+  average of the rate coordinate instead of the payoff's constant rate.
+- The compatibility `fdsolver` low-put boundary subtracts `S_min exp(-q tau)`.
+- Regime-switching FEM boundaries use the product forward for composite payoffs,
+  and digital payoffs start from nodal-cell averages, which removes a first-order
+  bias. The FEM column in `docs/REGIME_SWITCHING_QUANTO_RESEARCH.md` predates this.
 - Test profiles bound pytest to `>=9,<9.2` while pytest-benchmark 5.3.0 uses
   the removed private `_nodeid` attribute. Reassess when an upstream compatible
   plugin is released; retain actual benchmark execution. Runtime dependencies

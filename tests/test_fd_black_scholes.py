@@ -97,3 +97,17 @@ def test_fd_solver_initial_condition_falls_back_for_scalar_only_payoffs():
     solver = FDSolver(s_grid, dh, _ScalarOnlyPayoffWithStrike(), is_call=True)
 
     np.testing.assert_allclose(solver.initial_condition(), [0.0, 0.0, 0.0, 0.5])
+
+
+def test_fd_put_boundary_subtracts_the_truncated_spot():
+    """At S_min > 0 a deep put is worth K exp(-r tau) - S_min exp(-q tau)."""
+    dh = DynamicsParametersBlackScholes(r=0.05, q=0.02, sig=0.2)
+    option = EuropeanOptionBs(k=1.0, q=dh.q, mkt=Market(r=dh.r))
+    s_grid = np.linspace(0.6, 3.0, 241)
+    v = solve_system(s_grid, np.linspace(0.0, 1.0, 101), dh, option, is_call=False)
+
+    terminal = v.isel(time=-1).values
+    assert terminal[0] == pytest.approx(np.exp(-0.05) - 0.6 * np.exp(-0.02), abs=1e-12)
+    assert np.interp(1.0, s_grid, terminal) == pytest.approx(
+        option.put(1.0, 1.0, dh.sig**2), abs=2e-4
+    )
