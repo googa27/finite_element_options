@@ -5,7 +5,7 @@
 **Evidence SHA-256:** `2faf09c5316d59ebdeec31e26c85483c87cee5f92be786f563923d6e11a9a854`<br>
 **Python 3.12 lock SHA-256:** `42f83eb5da5716b7f228bdb94338beb5b552d9fe0fdb866449e5cb31b8c46a7c`<br>
 **Python 3.12 test-tool lock SHA-256:** `ab7d270889b7d1b74e7723668d972173b86e2e5d763d6385ad6566d5ac418af0`<br>
-**Current Python 3.12 CI-tool lock SHA-256:** `faa3ac74a6d187a494962c2ff5dc922befa51bf2c59bad6a22b16eb8fd9e1f99`<br>
+**Current Python 3.12 CI-tool lock SHA-256:** `4e41b35c0c8b9f3069cc4e3f6ce66602fef38abff06b0178beb9bdd4133256d0`<br>
 **Historical 2026-09-07 CI-tool lock SHA-256:** `5dbd4f3f15dce41e455b4cde0cb453c23782379cc4b37fef0db526ec75e0580b`<br>
 **Historical visual lock SHA-256:** `8110cfc79dcaffaf734730272ae5db84174a25a3304241a964422de2988891b6`<br>
 **PNG/PDF SHA-256:** `46e3e795c5bf693d117550a0e1b57b5bc77c7e05792120d9e750ede56df1df24` / `06d0e5d298e00cdbd3aee83248baec0f53c8ca4c4ca8882dc7a16a7d66585646`
@@ -181,6 +181,8 @@ msgpack 1.2.3 and setuptools 84.1.0. The preceding CI-tool checksum
 `7779e0c2ea2b64c957093d76e1ae24401088e801feaa770cb675e72727a5607c`
 remains historical provenance. No scientific/runtime/test/visual lock or dated
 research artifact is replaced.
+
+The 2026-12-23 repair updates only CI-tool filelock to 4.3.0.
 
 The isolated profile contains JAX/JAXLIB 0.11.1, NumPyro 0.21.0, DYNAMAX 1.0.2, Diffrax 0.7.2, statsmodels 0.14.6, fastprogress 1.0.3, and pinned `tfp-nightly` version `0.26.0.dev20260907`. DYNAMAX's TFP layer emits deprecation warnings under this JAX version; those warnings are retained as an upgrade/reassessment trigger.
 

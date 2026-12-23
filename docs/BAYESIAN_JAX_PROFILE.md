@@ -34,10 +34,11 @@ This is an environment and diagnostic capability only. It is not market calibrat
 
 The dated artifact and its historical lock identities remain unchanged. The
 2026-10-31 transitive security repair changes only filelock to 4.2.1, Pillow to
-13.0.0 and setuptools to 84.1.0. Current combined lock SHA-256 is
-`e2fcda612575f991f1b820eeb4597ff27931076d808732e780a0e57ec6a88428`;
+13.0.0 and setuptools to 84.1.0. The 2026-12-23 repair moves filelock to 4.3.0;
+Pillow CVE-2026-137940 has no fixed release yet. Current combined lock SHA-256 is
+`f0e7b518d35712ff6ae43e921a80e8709b455b9106a550db38613f0986665ca3`;
 current PyMC-only lock SHA-256 is
-`7a08fdadb0164e2a9f0b0c19a72ace8e2e10dbc549135789e05499f28d5c5e20`.
+`b8e9b9678ddae2997d131ca919445a04d3d0a461c48565579f53668e8824e216`.
 All sampler, scientific-library, data, seed and diagnostic controls are unchanged.
 The original lock bytes remain in published commit
 `acc77c552178c25b09ea58c51102815bdbbeaefe`; current profile checks do not relabel

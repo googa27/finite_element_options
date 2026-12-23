@@ -25,7 +25,7 @@ from .pymc_smoke import run_pymc_smoke
 PREDECESSOR_PATH = "docs/evidence/petsc_vi_assessment_2026-09-05.json"
 PREDECESSOR_SHA256 = "f81d29c63625138fd5c1a2ee124c4398b578db80b1a603f113859a0db7dc1368"
 LOCK_PATH = "environments/bayesian-jax-py312/requirements.lock"
-LOCK_SHA256 = "e2fcda612575f991f1b820eeb4597ff27931076d808732e780a0e57ec6a88428"
+LOCK_SHA256 = "f0e7b518d35712ff6ae43e921a80e8709b455b9106a550db38613f0986665ca3"
 HISTORICAL_LOCK_SHA256 = (
     "1f97148d8501965688e450aff6563abd0172c7098c622cf50bd9a0848d9e1f7f"
 )

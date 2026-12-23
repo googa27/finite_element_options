@@ -11,5 +11,5 @@ urllib3==2.8.0
 # Remediate the executed 2026-10-31 optional-profile audit without changing
 # numerical/runtime/test profiles or weakening the audit.
 certifi==2026.10.19
-filelock==4.2.1
+filelock==4.3.0
 msgpack==1.2.3
