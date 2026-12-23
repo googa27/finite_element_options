@@ -259,7 +259,8 @@ def _promotion_decision(
             "invalid Markov AR(2) baseline metrics; no promotion comparison is valid"
         )
     else:
-        if cast(float, best.qlike) >= 0.95 * markov.qlike:
+        # QLIKE averages log(h), so it is often negative: scale the margin by |QLIKE|.
+        if cast(float, best.qlike) >= markov.qlike - 0.05 * abs(markov.qlike):
             reasons.append(
                 "best challenger QLIKE did not improve on Markov baseline by at least 5%"
             )

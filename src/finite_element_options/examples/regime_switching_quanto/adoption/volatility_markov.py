@@ -199,47 +199,56 @@ def markov_forecast(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Evaluate sequential one-step Markov AR(2) forecasts on observed holdout data.
 
-    At each hold-out date, the fitted transition matrix first propagates the
-    latest filtered regime probabilities into a one-step-ahead prior. The
-    forecast then uses only the two most recent observed response values
-    (training data or earlier hold-out observations). The current hold-out
-    observation updates the regime probabilities by Bayes' rule only after the
-    mean, variance, log density, and VaR forecast for that date have been emitted.
+    Statsmodels defines the autoregression on deviations from regime means,
+    ``y_t = c[S_t] + sum_l phi_l[S_t] (y_{t-l} - c[S_{t-l}]) + e_t``, so each
+    one-step density is a Gaussian mixture over the joint regimes
+    ``(S_t, S_{t-1}, S_{t-2})``. The statsmodels Hamilton filter is run over the
+    training and hold-out responses at the fitted parameters. Its predicted joint
+    probabilities for a date use only earlier observations.
     """
 
     names = list(fitted.model.param_names)
-    values = np.asarray(fitted.params, dtype=float)
-    k = int(fitted.k_regimes)
-    const = np.array(
-        [values[names.index(f"const[{i}]")] for i in range(k)], dtype=float
+    params = np.asarray(fitted.params, dtype=float)
+    model = type(fitted.model)(
+        np.concatenate([train, holdout]),
+        k_regimes=fitted.k_regimes,
+        order=fitted.model.order,
+        trend="c",
+        switching_ar=True,
+        switching_trend=True,
+        switching_variance=True,
     )
-    sig2 = np.maximum(
-        np.array([values[names.index(f"sigma2[{i}]")] for i in range(k)]), 1.0e-12
+    steps = len(holdout)
+    joint = model.filter(params).predicted_joint_probabilities[..., -steps:]
+    component_means = model.predict_conditional(params)[..., -steps:]
+    sig2 = np.array(
+        [params[names.index(f"sigma2[{i}]")] for i in range(fitted.k_regimes)]
     )
-    ar = np.array(
-        [[values[names.index(f"ar.L{lag}[{i}]")] for lag in (1, 2)] for i in range(k)],
-        dtype=float,
-    )
-    transition = statsmodels_row_stochastic_transition(fitted)
-    prob = normalize(
-        np.asarray(fitted.smoothed_marginal_probabilities, dtype=float)[-1]
-    )
-    previous = [float(train[-1]), float(train[-2])]
+    # Broadcast sigma2 as statsmodels does in the likelihood that it maximizes. At
+    # order 2 that selects the variance of S_{t-1}, not S_t; scoring any other density
+    # would not be the fitted model's forecast.
+    component_variance = np.broadcast_to(
+        np.maximum(sig2, 1.0e-12).reshape(-1, 1), joint.shape[:-1]
+    ).ravel()
     means: list[float] = []
     variances: list[float] = []
     log_scores: list[float] = []
     vars_: list[float] = []
-    for observed in np.asarray(holdout, dtype=float):
-        prob = normalize(prob @ transition)
-        component_mean = const + ar[:, 0] * previous[0] + ar[:, 1] * previous[1]
+    for step, observed in enumerate(np.asarray(holdout, dtype=float)):
+        prob = normalize(joint[..., step].ravel())
+        component_mean = component_means[..., step].ravel()
         mean = float(np.dot(prob, component_mean))
-        variance = float(np.dot(prob, sig2 + (component_mean - mean) ** 2))
+        variance = float(
+            np.dot(prob, component_variance + (component_mean - mean) ** 2)
+        )
         variances.append(max(variance, 1.0e-12))
         means.append(mean)
-        log_scores.append(mixture_logpdf(float(observed), prob, component_mean, sig2))
-        vars_.append(gaussian_mixture_var(prob, component_mean, sig2, alpha))
-        prob = update_markov_probabilities(prob, float(observed), component_mean, sig2)
-        previous = [float(observed), previous[0]]
+        log_scores.append(
+            mixture_logpdf(float(observed), prob, component_mean, component_variance)
+        )
+        vars_.append(
+            gaussian_mixture_var(prob, component_mean, component_variance, alpha)
+        )
     return (
         np.asarray(means, dtype=float),
         np.asarray(variances, dtype=float),
@@ -253,47 +262,13 @@ def markov_note() -> str:
 
     return (
         "Statsmodels MarkovAutoregression(k=3, AR(2)) is fitted on each rolling "
-        "training block. Hold-out evaluation is sequential one-step-ahead: fitted "
-        "statsmodels transition probabilities are transposed into an explicit "
-        "row-stochastic previous-regime to next-regime matrix, propagated before "
-        "each forecast, scored as a Gaussian regime mixture, and then filtered with "
-        "the observed hold-out value by Bayes' rule. AR(2) lags are always observed "
-        "training or earlier hold-out responses; no forecast means are fed back as "
-        "pseudo-observations. VaR is the exact Gaussian-mixture quantile."
+        "training block. Hold-out evaluation is sequential one-step-ahead: the "
+        "statsmodels Hamilton filter runs at the fitted parameters, and each date is "
+        "scored as the Gaussian mixture over current and lagged regimes, with AR "
+        "terms on deviations from the lagged regime means. AR(2) lags are always "
+        "observed training or earlier hold-out responses; no forecast means are fed "
+        "back as pseudo-observations. VaR is the exact Gaussian-mixture quantile."
     )
-
-
-def statsmodels_row_stochastic_transition(fitted: Any) -> np.ndarray:
-    """Return a row-stochastic transition matrix from statsmodels orientation.
-
-    Statsmodels exposes ``regime_transition[i, j, t]`` as the probability of
-    next regime ``i`` conditional on previous regime ``j``. This repository uses
-    row vectors, so row ``j`` / column ``i`` is needed before multiplying
-    ``filtered @ transition``.
-    """
-
-    raw = np.asarray(fitted.regime_transition[:, :, 0], dtype=float)
-    expected = (int(fitted.k_regimes), int(fitted.k_regimes))
-    if raw.shape != expected:
-        raise ValueError(
-            f"unexpected Markov transition shape {raw.shape}, expected {expected}"
-        )
-    return normalize_rows(raw.T)
-
-
-def update_markov_probabilities(
-    prior: np.ndarray,
-    observed: float,
-    component_mean: np.ndarray,
-    component_variance: np.ndarray,
-) -> np.ndarray:
-    """Filter Markov regime probabilities after observing one hold-out value."""
-
-    log_terms = np.log(np.maximum(prior, 1.0e-300)) + normal_logpdf(
-        observed, component_mean, component_variance
-    )
-    normalized_log_terms = log_terms - logsumexp(log_terms)
-    return normalize(np.exp(normalized_log_terms))
 
 
 def mixture_logpdf(
@@ -355,16 +330,6 @@ def normalize(vector: np.ndarray) -> np.ndarray:
     return (
         np.full_like(clipped, 1.0 / clipped.size) if total <= 0.0 else clipped / total
     )
-
-
-def normalize_rows(matrix: np.ndarray) -> np.ndarray:
-    """Normalize rows of a transition matrix after clipping negatives."""
-
-    rows = np.clip(np.asarray(matrix, dtype=float), 0.0, None)
-    totals = rows.sum(axis=1)
-    normalized = rows / np.where(totals <= 0.0, 1.0, totals)[:, None]
-    normalized[totals <= 0.0] = 1.0 / rows.shape[1]
-    return normalized
 
 
 def normal_logpdf(x: float, mean: np.ndarray, variance: np.ndarray) -> np.ndarray:
