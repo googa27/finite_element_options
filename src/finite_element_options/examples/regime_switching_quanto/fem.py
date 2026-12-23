@@ -70,9 +70,7 @@ def price_contract_fem(
     doflocs = basis.doflocs
 
     values = np.tile(
-        contract.payoff(
-            doflocs[0], doflocs[1], equity_spot=equity_spot, fx_spot=fx_spot
-        ),
+        _initial_values(contract, doflocs, xs, ys, equity_spot, fx_spot),
         model.n_regimes,
     ).astype(float)
     values[boundary] = _boundary_values(
@@ -236,6 +234,32 @@ def _time_schedule(
     return out
 
 
+def _initial_values(
+    contract: ContractSpec,
+    doflocs: np.ndarray,
+    xs: np.ndarray,
+    ys: np.ndarray,
+    equity_spot: float,
+    fx_spot: float,
+) -> np.ndarray:
+    """Return the nodal payoff, averaged over the nodal cell when it jumps.
+
+    Sampling a jump at a node shifts it by up to half a cell, a first-order bias.
+    """
+
+    offsets_x = offsets_y = np.zeros(1)
+    if contract.kind in {"composite_digital", "dual_trigger_protection"}:
+        # Coprime sample counts keep samples off a jump through the nodes.
+        offsets_x = (xs[1] - xs[0]) * ((np.arange(10) + 0.5) / 10 - 0.5)
+        offsets_y = (ys[1] - ys[0]) * ((np.arange(11) + 0.5) / 11 - 0.5)
+    return contract.payoff(
+        doflocs[0][:, None, None] + offsets_x[:, None],
+        doflocs[1][:, None, None] + offsets_y,
+        equity_spot=equity_spot,
+        fx_spot=fx_spot,
+    ).mean(axis=(1, 2))
+
+
 def _boundary_values(
     model: TwoFactorRegimeModel,
     contract: ContractSpec,
@@ -263,6 +287,9 @@ def _boundary_values(
             * tau
         )
         y_forward = doflocs[1] + (model.domestic_rate - model.foreign_rate) * tau
+        if contract.kind.startswith("composite"):
+            # E[S F] exceeds E[S] E[F] by the covariance that the quanto drift removed.
+            y_forward = y_forward + rho[regime] * sig_s[regime] * sig_f[regime] * tau
         start = regime * doflocs.shape[1]
         stop = start + doflocs.shape[1]
         values[start:stop] = discount * contract.payoff(
