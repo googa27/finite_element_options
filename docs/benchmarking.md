@@ -45,12 +45,12 @@ the performance roadmap.
 Verification for this decision is intentionally simple and reproducible:
 
 ```bash
-.venv/bin/pytest -q --override-ini addopts= tests/test_fd_black_scholes.py \
+.venv/bin/pytest -q --override-ini addopts= tests/test_solver.py \
   tests/test_benchmark_black_scholes.py
 ```
 
-The payoff tests cover call/put parity against the NumPy formulas, including
-non-contiguous grid views.  Because Numba is not imported by the payoff path and
+The payoff tests compare the initial condition with the intrinsic value of calls
+and puts.  Because Numba is not imported by the payoff path and
 is no longer a runtime requirement, absent or incompatible Numba installations
 cannot silently change solver behavior.
 

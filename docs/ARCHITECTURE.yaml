@@ -77,7 +77,7 @@
         "space.domain",
         "validation.evidence.public_fixture",
         "validation.evidence.american_lcp",
-        "examples.regime_switching_quanto.adoption.uncertainty.study_parameters"
+        "regime_switching_quanto.adoption.uncertainty.study_parameters"
       ],
       "fitness_tests": [
         "tests/architecture/test_ci_contract.py",
@@ -250,8 +250,8 @@
           "PyMC custom hidden-state likelihood",
           "hand-written Hamilton filter"
         ],
-        "evidence": "docs/REGIME_SWITCHING_QUANTO_RESEARCH.md and tests/examples/test_regime_switching_quanto_calibration.py",
-        "adapter_boundary": "lazy imports inside finite_element_options.examples.regime_switching_quanto.fitting; calibration extra only",
+        "evidence": "docs/REGIME_SWITCHING_QUANTO_RESEARCH.md and research/tests/test_regime_switching_quanto_calibration.py",
+        "adapter_boundary": "lazy imports inside regime_switching_quanto.fitting; calibration extra only",
         "custom_code_reason": "statsmodels owns the scalar switching AR likelihood; custom code owns return-quality gates, bivariate smoothed-probability moments, CTMC embedding, and pricing contracts"
       },
       {
@@ -265,7 +265,7 @@
           "custom GARCH likelihood"
         ],
         "evidence": "Issue #130 optional dependency registry plus issue #131 volatility benchmark contracts, CLI, synthetic arch tests, fail-closed baseline regression tests, and immutable evidence artifact docs/evidence/regime_switching_quanto_volatility_benchmark_2026-09-03.json (sha256 3ef33542865cc7370bc639b15b60aba207a2be3981ad77b9d1132f5f0e15f9ad).",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.adoption.optional require_optional('arch'); arch is imported only inside volatility_benchmark execution; no arch objects in public contracts",
+        "adapter_boundary": "regime_switching_quanto.adoption.optional require_optional('arch'); arch is imported only inside volatility_benchmark execution; no arch objects in public contracts",
         "custom_code_reason": "Custom code owns deterministic rolling hold-out orchestration, immutable hash checks, JSON-safe records, and metric gates; arch owns all GARCH likelihood and analytic one-step forecast APIs.",
         "maintenance_evidence": "https://github.com/bashtage/arch/releases and https://pypi.org/project/arch/",
         "api_stability_evidence": "https://arch.readthedocs.io/ documents public univariate volatility APIs; this repository uses fitted arch distributions for Student-t/skewed-t log scores and target-aligned analytic one-step forecasts, not Gaussian simulation replacement.",
@@ -273,7 +273,7 @@
         "api_license_evidence": "https://github.com/bashtage/arch/blob/main/LICENSE.md",
         "rollback_or_defer_policy": "Remove the volatility extra and registry entry if wheel installation or API maintenance fails; keep the existing statsmodels calibration route.",
         "oracle_or_reference_tests": [
-          "tests/examples/test_regime_switching_quanto_adoption_boundaries.py",
+          "research/tests/test_regime_switching_quanto_adoption_boundaries.py",
           ".github/workflows/ci.yml optional_imports volatility profile"
         ],
         "maturity": "experimental"
@@ -289,7 +289,7 @@
           "custom dynamic programming"
         ],
         "evidence": "Issue #130 optional dependency registry plus issue #131 ruptures PELT volatility/covariance changepoint diagnostics, bounded artifact serialization, typed Markov regime-probability failure tests, and synthetic variance-break recovery tests.",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.adoption.optional require_optional('ruptures'); ruptures is imported only inside volatility_changepoints execution; no ruptures objects in public contracts",
+        "adapter_boundary": "regime_switching_quanto.adoption.optional require_optional('ruptures'); ruptures is imported only inside volatility_changepoints execution; no ruptures objects in public contracts",
         "custom_code_reason": "Custom code owns deterministic rolling feature construction and Markov high-volatility comparison; ruptures owns segmentation algorithms.",
         "maintenance_evidence": "https://github.com/deepcharles/ruptures/releases and https://pypi.org/project/ruptures/",
         "api_stability_evidence": "https://centre-borelli.github.io/ruptures-docs/ documents estimator classes; issue #131 uses the public Pelt(model='rbf').fit(...).predict(pen=...) API behind the changepoints adapter.",
@@ -297,7 +297,7 @@
         "api_license_evidence": "https://github.com/deepcharles/ruptures/blob/master/LICENSE",
         "rollback_or_defer_policy": "Remove the changepoints extra and registry entry if installation or API maintenance fails; do not add a custom detector without benchmark evidence.",
         "oracle_or_reference_tests": [
-          "tests/examples/test_regime_switching_quanto_adoption_boundaries.py",
+          "research/tests/test_regime_switching_quanto_adoption_boundaries.py",
           ".github/workflows/ci.yml optional_imports changepoints profile"
         ],
         "maturity": "experimental"
@@ -313,7 +313,7 @@
           "custom external-pricer fixtures"
         ],
         "evidence": "Issue #130 optional dependency registry and quantlib_oracle.state adapter plus issue #132 isolated vanilla/fixed-FX quanto oracle package, state serialization tests, parity tests, deterministic one-regime QuantLib/FEM/MC artifact docs/evidence/regime_switching_quanto_quantlib_oracle_2026-09-04.json (sha256 ca2789e8f686a2f25b9abebc076f18ce7596673b038e52b681478cad22c4a056).",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle.state context manager and quantlib_oracle adapter; lazily imported QuantLib objects are used only inside the adapter, while public specs/results and typed convention/reduction errors stay stdlib/domain/JSON-safe",
+        "adapter_boundary": "regime_switching_quanto.adoption.quantlib_oracle.state context manager and quantlib_oracle adapter; lazily imported QuantLib objects are used only inside the adapter, while public specs/results and typed convention/reduction errors stay stdlib/domain/JSON-safe",
         "custom_code_reason": "Custom code owns process-global state isolation, immutable convention validation, fixed-FX scaling, deterministic matrix orchestration, and hash-bound evidence; QuantLib owns vanilla and quanto pricing engines.",
         "maintenance_evidence": "https://github.com/lballabio/QuantLib-SWIG/releases and https://pypi.org/project/QuantLib/",
         "api_stability_evidence": "QuantLib Settings/evaluationDate and the EuropeanOption/AnalyticEuropeanEngine/QuantoVanillaOption/QuantoEuropeanEngine APIs are documented maintained QuantLib-SWIG surfaces; this repository confines them to an internal optional adapter.",
@@ -321,8 +321,8 @@
         "api_license_evidence": "https://github.com/lballabio/QuantLib-SWIG/blob/master/LICENSE.TXT",
         "rollback_or_defer_policy": "Remove the quantlib extra and adapter if clean-wheel installation is unavailable; keep existing analytical oracle tests and do not claim QuantLib parity.",
         "oracle_or_reference_tests": [
-          "tests/examples/test_regime_switching_quanto_adoption_boundaries.py::test_quantlib_evaluation_date_restores_on_success_and_failure",
-          "tests/examples/test_regime_switching_quanto_quantlib_oracle.py",
+          "research/tests/test_regime_switching_quanto_adoption_boundaries.py::test_quantlib_evaluation_date_restores_on_success_and_failure",
+          "research/tests/test_regime_switching_quanto_quantlib_oracle.py",
           "scripts/run_quantlib_oracle_matrix.py --verify",
           ".github/workflows/ci.yml optional_imports quantlib profile"
         ],
@@ -339,7 +339,7 @@
           "custom profile likelihood scans"
         ],
         "evidence": "Issue #130 optional dependency registry and package metadata pin iminuit as the identifiability extra without importing it in base runtime; issue #133 adds public-synthetic instrument-target profile-likelihood evidence in docs/evidence/regime_switching_quanto_iminuit_identifiability_2026-09-04.json (sha256 6294b52e9d6aa26aeda39a1809486272223d41ecc7a00e42e670f5dcbba39a3b) and docs/REGIME_IMINUIT_IDENTIFIABILITY.md.",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.adoption.optional require_optional('iminuit'); iminuit is imported only inside the identifiability adapter execution path; no iminuit objects in public contracts/results",
+        "adapter_boundary": "regime_switching_quanto.adoption.optional require_optional('iminuit'); iminuit is imported only inside the identifiability adapter execution path; no iminuit objects in public contracts/results",
         "custom_code_reason": "Custom code owns deterministic public-synthetic target contracts, JSON-safe diagnostics, finite-difference checks, evidence hashing, and fail-closed identification gates; maintained iminuit owns migrad/hesse/minos/mnprofile optimizer and profile mechanics.",
         "maintenance_evidence": "https://github.com/scikit-hep/iminuit/releases and https://pypi.org/project/iminuit/",
         "api_stability_evidence": "https://scikit-hep.org/iminuit/ documents the public Minuit API; issue #133 uses Minuit(...), limits, errordef=1, migrad, hesse, minos, and mnprofile behind an optional adapter.",
@@ -347,8 +347,8 @@
         "api_license_evidence": "https://github.com/scikit-hep/iminuit/blob/develop/LICENSE",
         "rollback_or_defer_policy": "Remove the identifiability extra and registry entry if installation/API maintenance fails; keep SciPy calibration as the bounded baseline.",
         "oracle_or_reference_tests": [
-          "tests/examples/test_regime_switching_quanto_adoption_boundaries.py",
-          "tests/examples/test_regime_switching_quanto_iminuit_identifiability.py",
+          "research/tests/test_regime_switching_quanto_adoption_boundaries.py",
+          "research/tests/test_regime_switching_quanto_iminuit_identifiability.py",
           "scripts/run_iminuit_identifiability.py --verify",
           ".github/workflows/ci.yml optional_imports identifiability profile"
         ],
@@ -364,7 +364,7 @@
           "custom Sobol estimator"
         ],
         "evidence": "Issue #134 adds public-synthetic one-regime fixed-FX quanto FEM uncertainty decomposition in docs/evidence/regime_switching_quanto_openturns_uq_2026-09-04.json (sha256 d488ea1d2300b3cd1da882479a5a475b22732145335ca3e4a3abd4393e80463f) and docs/REGIME_OPENTURNS_UQ.md; direct NumPy parity, domain-screened independent analytical-oracle numerical envelope, complete MC result hashing, self-validating calibration digests, hashable deep-immutable public evidence metadata, 10-significant-digit cross-platform float normalization with outward-rounded round-trippable bounds, additive Sobol recovery, raw Sobol finite-sample sanity validation, interval serialization, coordinated RNG restoration, and static artifact tests gate the decision.",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.adoption.optional require_optional('openturns'); OpenTURNS is imported only inside uncertainty.openturns_adapter execution paths, contracts/results remain JSON-safe and OpenTURNS-independent, and same-process callers coordinate RNG use through the public openturns_seeded context or use process isolation.",
+        "adapter_boundary": "regime_switching_quanto.adoption.optional require_optional('openturns'); OpenTURNS is imported only inside uncertainty.openturns_adapter execution paths, contracts/results remain JSON-safe and OpenTURNS-independent, and same-process callers coordinate RNG use through the public openturns_seeded context or use process isolation.",
         "custom_code_reason": "Custom code owns five-component FEM diagnostic semantics, source/grid/model hashes, NumPy direct-reference parity, and evidence gating; OpenTURNS owns maintained composed/joint distribution sampling, Sobol design generation, and Saltelli estimators.",
         "maintenance_evidence": "PyPI project openturns 1.27.post1; production/stable classifier; cp39-abi3 wheels for Linux x86_64/aarch64, macOS ARM, and Windows.",
         "api_stability_evidence": "OpenTURNS public APIs used: ComposedDistribution/JointDistribution for independent marginals, RandomGenerator SetSeed/GetState/SetState, SobolIndicesExperiment(distribution, size, False), SaltelliSensitivityAlgorithm(inputDesign, outputDesign, size), setUseAsymptoticDistribution(True), and first/total indices interval accessors.",
@@ -372,7 +372,7 @@
         "api_license_evidence": "LGPLv3+ per PyPI/project documentation.",
         "rollback_or_defer_policy": "Remove the uncertainty extra and adapter if wheel installation, RNG isolation, direct parity, or Sobol recovery fails; keep direct NumPy sampling as the lightweight reference baseline.",
         "oracle_or_reference_tests": [
-          "tests/examples/test_regime_switching_quanto_openturns_uq.py",
+          "research/tests/test_regime_switching_quanto_openturns_uq.py",
           "scripts/run_openturns_uq_pilot.py --output docs/evidence/regime_switching_quanto_openturns_uq_2026-09-04.json --verify",
           ".github/workflows/ci.yml optional_imports uncertainty profile"
         ],
@@ -484,7 +484,7 @@
           "floating latest fastprogress dependency"
         ],
         "evidence": "Issue #150 uses the immutable public PDP S&P 500/USDCLP export with serialized exclusion counts/reasons, chronological held-out scoring against one-state and statsmodels VAR(1) baselines, DYNAMAX/JAX marginalized-likelihood parity, synthetic recovery, fail-closed two-chain NumPyro diagnostics, pathwise Diffrax/exact-step parity with the first pricing interval initialized from the one-step-ahead HMM law, one-state analytical oracles, 128-draw chain-stratified posterior repricing under 16,515,072 per-draw and 2,113,929,216 total path-step allocation ceilings with split-subsample stability, historical scikit-fem/NumPy MC comparison, and byte-reproducible hash-bound visuals in docs/evidence/jax_regime_study_2026-09-07.json.",
-        "adapter_boundary": "finite_element_options.examples.regime_switching_quanto.jax_regime exposes a stdlib-only lazy facade and contracts; JAX, DYNAMAX, NumPyro, Diffrax, and TensorFlow Probability imports remain behind the isolated jax-regime Python 3.12 extra, separate hash-pinned runtime/test/CI-tool locks, and external profile tests. PDP data is consumed only as one caller-supplied content-addressed byte snapshot shared by loader and pricing/oracle members; the validated filesystem path is never reopened and no PDP internals are imported.",
+        "adapter_boundary": "regime_switching_quanto.jax_regime exposes a stdlib-only lazy facade and contracts; JAX, DYNAMAX, NumPyro, Diffrax, and TensorFlow Probability imports remain behind the isolated jax-regime Python 3.12 extra, separate hash-pinned runtime/test/CI-tool locks, and external profile tests. PDP data is consumed only as one caller-supplied content-addressed byte snapshot shared by loader and pricing/oracle members; the validated filesystem path is never reopened and no PDP internals are imported.",
         "custom_code_reason": "DYNAMAX owns EM/filter/smoother, the already locked TFP JAX HiddenMarkovModel owns scalar marginal likelihood and Diffrax owns the SDE solve. Repository code owns domain-specific P-versus-Qd policy, the existing separate research pricing-filter recursion, exact piecewise-constant simulation, payoff contracts, evidence gates, and serialization. The previous scalar recursion is an external-test oracle only. DYNAMAX1.0.2 intermediate1e-15 weight flooring fails a strict-interior tail/gradient control; TFP preserves the existing1e-300 input floor and constrained NumPyro likelihood semantics. Public JAX covariance-first inexact/common promotion preserves ordinary integer/mixed inputs and homogeneous f32/f64 return precision; a54case independent-original dtype matrix guards the seam. CI executes the entire external_tests/jax_regime/ directory; its executable contract rejects narrowed, filtered, commented or failure-suppressed selectors.",
         "maintenance_evidence": "https://github.com/probml/dynamax/releases, https://github.com/pyro-ppl/numpyro/releases, https://github.com/patrick-kidger/diffrax/releases, and https://github.com/jax-ml/jax/releases and https://github.com/tensorflow/probability",
         "api_stability_evidence": "https://probml.github.io/dynamax/api.html, https://num.pyro.ai/en/stable/mcmc.html, https://www.tensorflow.org/probability/api_docs/python/tfp/substrates/jax/distributions/HiddenMarkovModel, and https://docs.kidger.site/diffrax/",
@@ -493,7 +493,7 @@
         "oracle_or_reference_tests": [
           "external_tests/jax_regime/test_profile.py",
           "external_tests/jax_regime/test_hmm_likelihood.py",
-          "tests/architecture/test_jax_regime_boundary.py",
+          "research/tests/test_jax_regime_boundary.py",
           "tests/validation/test_jax_regime_study_evidence.py",
           "scripts/run_jax_regime_study.py --synthetic --warmup 75 --samples 75 --chains 2 --pricing-paths 32 --verify",
           "environments/jax-regime-visual-current-py312/requirements.lock + current CI byte comparison; original visual lock/figures retained as historical evidence",

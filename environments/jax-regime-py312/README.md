@@ -13,8 +13,8 @@ uv pip install --python /tmp/feo-jax-regime/bin/python \
 uv pip install --python /tmp/feo-jax-regime/bin/python \
   --require-hashes -r environments/jax-regime-py312/test-requirements.lock
 /tmp/feo-jax-regime/bin/python -m build --wheel --no-isolation --outdir dist
-uv pip install --python /tmp/feo-jax-regime/bin/python --no-deps \
-  dist/finite_element_options-*.whl
+uv pip install --python /tmp/feo-jax-regime/bin/python --no-deps --no-build-isolation \
+  dist/finite_element_options-*.whl ./research
 ```
 
 Verify from the repository root:

@@ -31,7 +31,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_benchmark import (  # noqa: PLC0415
+    from regime_switching_quanto.adoption.volatility_benchmark import (  # noqa: PLC0415
         VolatilityBenchmarkConfig,
         canonical_json,
         file_sha256,

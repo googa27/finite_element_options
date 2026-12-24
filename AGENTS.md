@@ -214,13 +214,13 @@ python scripts/check_architecture_contract.py
 python scripts/check_ci_contract.py
 pytest -q tests/architecture tests/test_packaging_contract.py --no-cov
 pytest -q
-pytest tests/test_black_scholes_1d.py tests/test_fd_black_scholes.py tests/test_fenics_solver.py -q
+pytest tests/test_black_scholes_1d.py tests/test_american_lcp.py tests/test_fenics_solver.py -q
 pytest tests/test_benchmark_black_scholes.py --benchmark-json=benchmark.json
 ruff check src tests scripts
 mypy --ignore-missing-imports --follow-imports=silent src/finite_element_options/contracts src/finite_element_options/validation scripts/check_ci_contract.py
 python -m pip_audit --progress-spinner=off --skip-editable
 cyclonedx-py environment --of JSON -o sbom.json
-pydocstyle src/finite_element_options
+pydocstyle src/finite_element_options research/regime_switching_quanto
 ```
 
 CI must keep third-party Actions pinned to full commit SHAs, run clean-wheel package checks on Python 3.11/3.12, run separate optional-profile imports for advertised extras, upload package/test/benchmark/SBOM artifacts, and keep least-privilege permissions plus explicit job timeouts.
@@ -228,7 +228,7 @@ CI must keep third-party Actions pinned to full commit SHAs, run clean-wheel pac
 - Run focused #117 evidence: `pytest -q tests/validation/test_manufactured_solutions.py tests/validation/test_black_scholes_convergence.py`.
 - Emit the deterministic FEM evidence bundle: `fem-options validation run-benchmark fem-bs-001 --out /tmp/fem-bs-001-evidence.json`; omit `--out` for JSON stdout.
 - Replay the optional pyMOR promotion gates: `uv run --extra reduction python scripts/run_pymor_rom_benchmark.py --verify`; timing bytes are noisy, so verification compares stable identities and current accuracy/speed/amortization/fallback gates.
-- Replay PETSc only in the matched external environment documented by `docs/PETSC_VI_ASSESSMENT.md`: `PETSC_DIR="$(brew --prefix petsc)" /tmp/feo-petsc-wheel/bin/python scripts/run_petsc_vi_assessment.py --verify`. A skipped petsc4py import is not support evidence.
+- Replay PETSc only in the matched external environment documented by `docs/PETSC_VI_ASSESSMENT.md`: `PETSC_DIR="$(brew --prefix petsc)" /tmp/feo-petsc-wheel/bin/python scripts/run_petsc_vi_assessment.py --output /tmp/petsc-vi-assessment.json`. The stored `v1` artifact predates policy iteration and does not replay. A skipped petsc4py import is not support evidence.
 - Recreate and replay the Python 3.12 Bayesian wheel profiles from `environments/bayesian-py312/requirements.lock` or `environments/bayesian-jax-py312/requirements.lock` using `--require-hashes`, lock-first installation, and the no-dependencies wheel as documented in `docs/BAYESIAN_JAX_PROFILE.md`; run `scripts/run_bayesian_jax_profile.py --verify` with CPU JAX flags. PyMC/ArviZ do not belong in `calibration`, and NumPyro/JAX evidence does not imply FEM differentiation.
 - Replay issue #150 only in the hash-pinned Python 3.12 `jax-regime` wheel profile from `environments/jax-regime-py312/requirements.lock`, `environments/jax-regime-py312/test-requirements.lock`, and `environments/jax-regime-py312/ci-requirements.lock`; install all three with `--require-hashes`. Use `JAX_PLATFORMS` set to `cpu`, `JAX_ENABLE_X64` set to `1`, and `XLA_FLAGS` containing `--xla_force_host_platform_device_count` with value `2`, run `external_tests/jax_regime/`, then `scripts/run_jax_regime_study.py --input "$PDP_ARCHIVE" --output /tmp/jax-regime-replay.json --verify`. The caller supplies the content-addressed PDP export; only an explicit exact-config `--publish-canonical` run may replace canonical evidence. Historical transition reuse under constrained domestic `Qd` is research policy, not market calibration.
 - Do not report an unconfigured or unrun gate as passing. Record the gap and owner issue.
@@ -394,7 +394,7 @@ belong to `validation.evidence.public_fixture`; the Black-Scholes thirteen-digit
 policy remains separate. American-LCP diagnostic values belong to
 `validation.evidence.american_lcp`, while the public report and error wrapper stay
 in `validation.verification_gates`. The UQ study parameter/input owner is
-`examples.regime_switching_quanto.adoption.uncertainty.study_parameters`.
+`regime_switching_quanto.adoption.uncertainty.study_parameters`.
 
 Public classes and report/function entry points retain their established modules.
 These extractions preserve the numerical bodies, configuration hash inputs,

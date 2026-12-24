@@ -44,7 +44,7 @@ Canonical bounds:
 - `equity_vol`: `[0.05, 0.60]`, strictly positive;
 - `correlation`: `[-0.95, 0.95]`, inside `[-1, 1]`.
 
-The adapter imports `iminuit` lazily through `finite-element-options[identifiability]` and uses the maintained APIs only:
+The adapter imports `iminuit` lazily through `regime-switching-quanto[identifiability]` and uses the maintained APIs only:
 
 1. `Minuit(objective, equity_vol=..., correlation=...)`;
 2. parameter limits and `errordef=1`;
@@ -79,7 +79,7 @@ Artifact: `docs/evidence/regime_switching_quanto_iminuit_identifiability_2026-09
 - Generation/verification command:
 
 ```text
-uv run --extra identifiability python scripts/run_iminuit_identifiability.py --output docs/evidence/regime_switching_quanto_iminuit_identifiability_2026-09-04.json --verify
+uv run --package regime-switching-quanto --extra identifiability python scripts/run_iminuit_identifiability.py --output docs/evidence/regime_switching_quanto_iminuit_identifiability_2026-09-04.json --verify
 ```
 
 Verification output:

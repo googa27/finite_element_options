@@ -270,7 +270,7 @@ The current single `requirements.txt` combines core, FD, UI, calibration, datafr
 | `calibration` | Deterministic statistical calibration | pandas/xarray/Statsmodels as required |
 | `bayesian` | Python 3.12 Bayesian research workflow | PyMC and ArviZ |
 | `bayesian-jax` | Python 3.12 JAX-native Bayesian research workflow | PyMC, ArviZ, JAX and NumPyro |
-| `jax-regime` | Python 3.12 bivariate HMM/SDE research workflow | Hash-pinned JAX, DYNAMAX, NumPyro and Diffrax; content-addressed PDP input |
+| `jax-regime` | Extra of the `research/` study: Python 3.12 bivariate HMM/SDE research workflow | Hash-pinned JAX, DYNAMAX, NumPyro and Diffrax; content-addressed PDP input |
 | `columnar` | Arrow/Parquet experiment exchange | PyArrow and optional dataframe packages |
 | `fenicsx` | Optional FEniCSx backend | FEniCSx-compatible environment; contract tests run in CI even without runtime |
 | `petsc` | PETSc/petsc4py solver policy | Platform-specific HPC environment; KSP convergence diagnostics fail closed |
@@ -441,7 +441,7 @@ belong to `validation.evidence.public_fixture`; the Black-Scholes thirteen-digit
 policy remains separate. American-LCP diagnostic values belong to
 `validation.evidence.american_lcp`, while the public report and error wrapper stay
 in `validation.verification_gates`. The UQ study parameter/input owner is
-`examples.regime_switching_quanto.adoption.uncertainty.study_parameters`.
+`regime_switching_quanto.adoption.uncertainty.study_parameters`.
 
 Public classes and report/function entry points retain their established modules.
 These extractions preserve the numerical bodies, configuration hash inputs,

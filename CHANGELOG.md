@@ -7,6 +7,10 @@
 - **Breaking:** `jax_greeks` is removed, with the `jax` extra. It evaluated the
   closed Black-Scholes formula, and its `auto` backend changed precision with the
   measured run time. Use the Greek methods of `EuropeanOptionBs`.
+- **Breaking:** the regime-switching quanto study left the wheel. It is now the
+  separate package `regime_switching_quanto` in `research/`, which owns the
+  `volatility`, `changepoints`, `quantlib`, `identifiability`, `uncertainty` and
+  `jax-regime` extras. Its results and stored evidence are unchanged.
 - **Breaking:** the American lower-obstacle LCP is solved by policy iteration
   (Reisinger and Witte, arXiv 1012.4976). `PolicyIterationSolver` and
   `PolicyIterationSettings` replace `ProjectedSORSolver` and

@@ -18,10 +18,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    from finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle import (  # noqa: PLC0415
+    from regime_switching_quanto.adoption.quantlib_oracle import (  # noqa: PLC0415
         run_quantlib_oracle_matrix,
     )
-    from finite_element_options.examples.regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
+    from regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
         canonical_json,
         write_atomic_json,
     )

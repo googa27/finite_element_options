@@ -146,7 +146,8 @@ SUPPLY_CHAIN_AUDITED_EXTRAS = (
     "reduction",
 )
 PROJECT_EXTRA_INSTALL = re.compile(
-    r"python -m pip install\b[^\n]*(?:-e\s+)?['\"]?\.\[([^\]\s]+)\]"
+    r"python -m pip install\b[^\n]*?['\"]\.\[([^\]\s]+)\]'?"
+    r"(?:[^\n]*?['\"]\./research\[([^\]\s]+)\])?"
 )
 
 
@@ -318,9 +319,8 @@ def _check_optional_import_matrix(blocks: dict[str, str]) -> list[str]:
 def _project_extras_in_pip_installs(job_block: str) -> set[str]:
     extras: set[str] = set()
     for match in PROJECT_EXTRA_INSTALL.finditer(job_block):
-        extras.update(
-            extra.strip() for extra in match.group(1).split(",") if extra.strip()
-        )
+        for group in filter(None, match.groups()):
+            extras.update(extra.strip() for extra in group.split(",") if extra.strip())
     return extras
 
 
@@ -412,7 +412,7 @@ def _check_static_analysis_gates(blocks: dict[str, str]) -> list[str]:
     expected = [
         "ruff check .",
         "ruff format --check .",
-        "pydocstyle src/finite_element_options",
+        "pydocstyle src/finite_element_options research/regime_switching_quanto",
         "mypy --ignore-missing-imports --follow-imports=silent src/finite_element_options/contracts src/finite_element_options/validation src/finite_element_options/estimation/bayesian_profile scripts/check_ci_contract.py scripts/run_bayesian_jax_profile.py",
     ]
     if actual != expected:
