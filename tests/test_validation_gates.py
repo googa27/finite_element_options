@@ -371,7 +371,6 @@ def test_american_lcp_gate_requires_complementarity_and_exercise_front_diagnosti
         success=True,
         iterations=12,
         tolerance=1.0e-8,
-        relaxation=0.5,
         primal_violation_max=0.0,
         dual_violation_max=0.0,
         complementarity_max=1.0e-10,
@@ -379,7 +378,7 @@ def test_american_lcp_gate_requires_complementarity_and_exercise_front_diagnosti
         max_update=1.0e-10,
         exercise_count=2,
         exercise_set=(True, False, True),
-        message="projected SOR converged",
+        message="policy iteration converged",
         solve_time_sec=0.001,
     )
 

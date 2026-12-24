@@ -1,5 +1,9 @@
 # PETSc American Variational-Inequality Assessment
 
+> This assessment is historical. It measured PETSc against the projected-SOR solver and the L2-projected
+> payoff obstacle, both since replaced (policy iteration, payoff at each degree of freedom). A new run needs the
+> external environment below and writes schema `v2`, so it does not replay the stored `v1` artifact.
+
 ## Decision
 
 **Promote a single-rank PETSc SNES-VI adapter only as an explicit external profile. Keep the existing scikit-fem assembly and SciPy projected-SOR route canonical.**
@@ -56,7 +60,7 @@ PYTHONPATH="" PETSC_DIR="$PETSC_DIR" "$VENV/bin/python" -m pytest -q \
   "$REPO/external_tests/petsc_vi/test_petsc_vi_external.py" --no-cov
 PYTHONPATH="" PETSC_DIR="$PETSC_DIR" "$VENV/bin/python" \
   "$REPO/scripts/run_petsc_vi_assessment.py" \
-  --output "$REPO/docs/evidence/petsc_vi_assessment_2026-09-05.json" --verify
+  --output /tmp/petsc-vi-assessment.json
 ```
 
 `--verify` is an explicit **semantic gate replay**, not a byte-for-byte timing reproduction: it compares stable input/runtime/decision identities and reruns every current gate. Wall-clock fields are expected to change. The committed artifact's exact SHA-256 is separately enforced by `tests/validation/test_petsc_vi_evidence.py` in the ordinary base suite.
@@ -88,7 +92,7 @@ Ownership remains deliberately split:
 
 The PETSc adapter uses `COMM_SELF` and converts each SciPy CSR time-step matrix into a PETSc AIJ matrix. It does not claim distributed mesh partitioning or distributed assembly.
 
-`ThetaScheme` now accepts the structural `LCPSolver` protocol. Existing callers remain on `ProjectedSORSolver`; PETSc is injected explicitly only by the external profile. Every explicitly supplied solver is retained by identity—even if it defines falsey application semantics—and the default is constructed only when `lcp_solver is None`.
+`ThetaScheme` now accepts the structural `LCPSolver` protocol. Existing callers remain on the default SciPy solver; PETSc is injected explicitly only by the external profile. Every explicitly supplied solver is retained by identity—even if it defines falsey application semantics—and the default is constructed only when `lcp_solver is None`.
 
 ## Real runtime doctor
 

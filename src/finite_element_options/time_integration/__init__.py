@@ -5,8 +5,8 @@ from .lcp import (
     LCPConvergenceError,
     LCPDiagnostics,
     LCPResult,
-    ProjectedSORSolver,
-    ProjectedSORSolverSettings,
+    PolicyIterationSettings,
+    PolicyIterationSolver,
 )
 from .stepper import CrankNicolson, LinearSolveDiagnostics, ThetaScheme, TimeStepper
 
@@ -17,8 +17,8 @@ __all__ = [
     "LCPDiagnostics",
     "LCPResult",
     "LinearSolveDiagnostics",
-    "ProjectedSORSolver",
-    "ProjectedSORSolverSettings",
+    "PolicyIterationSettings",
+    "PolicyIterationSolver",
     "ThetaScheme",
     "TimeStepper",
 ]

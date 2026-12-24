@@ -413,7 +413,7 @@
           "PETSc/petsc4py matched 3.24.6 external profile"
         ],
         "alternatives": [
-          "canonical SciPy projected SOR",
+          "canonical SciPy policy iteration",
           "custom semismooth Newton",
           "FEniCSx PETSc assembly"
         ],
@@ -423,11 +423,11 @@
         "maintenance_evidence": "https://petsc.org/release/ and https://pypi.org/project/petsc4py/",
         "api_stability_evidence": "https://petsc.org/release/petsc4py/reference/petsc4py.PETSc.SNES.html and https://petsc.org/release/manual/snes/",
         "license_evidence": "https://petsc.org/release/install/license/ (BSD-2-Clause)",
-        "rollback_or_defer_policy": "Keep SciPy projected SOR canonical; disable the external adapter if matched PETSc/petsc4py, real non-skipped runtime doctor, residual, parity, or typed failure gates fail.",
+        "rollback_or_defer_policy": "Keep SciPy policy iteration canonical; disable the external adapter if matched PETSc/petsc4py, real non-skipped runtime doctor, residual, parity, or typed failure gates fail.",
         "oracle_or_reference_tests": [
           "external_tests/petsc_vi/test_petsc_vi_external.py",
           "tests/validation/test_petsc_vi_evidence.py",
-          "scripts/run_petsc_vi_assessment.py --verify"
+          "scripts/run_petsc_vi_assessment.py"
         ],
         "maturity": "experimental-external-single-rank"
       },

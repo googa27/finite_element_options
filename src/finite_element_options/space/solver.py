@@ -160,6 +160,10 @@ class SpaceSolver:
         """Initial spatial values from the payoff."""
         return self.Vh.project(lambda x: self._projected_payoff(x))
 
+    def obstacle(self) -> np.ndarray:
+        """Return the payoff at each degree of freedom, the American lower bound."""
+        return np.asarray(self._projected_payoff(self.Vh.doflocs), dtype=float)
+
     def operator_matrix(self, th: float = 0.0):
         """Assemble or reuse the spatial PDE operator at time ``th``.
 

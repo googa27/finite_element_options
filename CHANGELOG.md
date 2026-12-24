@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Breaking:** the American lower-obstacle LCP is solved by policy iteration
+  (Reisinger and Witte, arXiv 1012.4976). `PolicyIterationSolver` and
+  `PolicyIterationSettings` replace `ProjectedSORSolver` and
+  `ProjectedSORSolverSettings`; `LCPDiagnostics` has no `relaxation`, and its
+  default `solver` is `policy_iteration`.
+- American exercise uses the payoff at each degree of freedom as obstacle and
+  starting value. The L2 projection used before lies below the payoff near the
+  strike, so prices could fall below intrinsic value. `SpaceDiscretization`
+  implementations need the new `obstacle()` method for American exercise.
+- The Heston CLI route enforces Dirichlet values at both spot edges and prints the
+  price at spot `--k` and variance `--theta`. Calls lacked the upper boundary
+  value and came out about a third too low.
 - Markov AR(2) hold-out forecasts now apply the AR terms to deviations from the
   lagged regime means and mix over joint regimes, matching the statsmodels
   one-step likelihood. The stored volatility benchmark predates this change.

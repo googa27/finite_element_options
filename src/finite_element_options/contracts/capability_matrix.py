@@ -94,14 +94,15 @@ DEFAULT_CAPABILITY_RECORDS: tuple[CapabilityRecord, ...] = (
         status=CapabilityStatus.VALIDATED,
         workstream="Numerics",
         summary=(
-            "Projected-SOR lower-obstacle LCP stepping for American exercise, "
+            "Policy-iteration lower-obstacle LCP stepping for American exercise, "
             "with primal, dual, complementarity, exercise-set, nonconvergence, "
             "and Rannacher schedule diagnostics."
         ),
         evidence_ids=("tests/test_american_lcp.py",),
         evidence_scope=(
             "Discrete sparse lower-obstacle LCP systems coupled into the theta "
-            "stepper; verifies complementarity residuals and explicit failure."
+            "stepper; verifies complementarity residuals, explicit failure and "
+            "Black-Scholes prices against binomial trees."
         ),
         limitations=(
             "This is the base SciPy reference solver, not a PETSc/SNES VI route "

@@ -8,6 +8,7 @@ from typing import Any, Protocol
 
 import numpy as np
 import scipy.sparse as sps
+import scipy.sparse.linalg as spla
 
 
 @dataclass(frozen=True)
@@ -26,22 +27,19 @@ class DiscreteLCP:
 
 
 @dataclass(frozen=True)
-class ProjectedSORSolverSettings:
-    """Configuration for the reference projected-SOR LCP solver."""
+class PolicyIterationSettings:
+    """Configuration for the policy-iteration LCP solver."""
 
     tolerance: float = 1.0e-8
-    max_iterations: int = 10_000
-    relaxation: float = 0.5
+    max_iterations: int = 100
 
     def __post_init__(self) -> None:
-        """Validate the projected-SOR numerical controls."""
+        """Validate the policy-iteration controls."""
 
         if not np.isfinite(self.tolerance) or self.tolerance <= 0.0:
             raise ValueError("LCP tolerance must be finite and positive")
         if self.max_iterations < 1:
             raise ValueError("LCP max_iterations must be at least one")
-        if not np.isfinite(self.relaxation) or not (0.0 < self.relaxation < 2.0):
-            raise ValueError("projected-SOR relaxation must lie in (0, 2)")
 
 
 @dataclass(frozen=True)
@@ -51,7 +49,6 @@ class LCPDiagnostics:
     success: bool
     iterations: int
     tolerance: float
-    relaxation: float
     primal_violation_max: float
     dual_violation_max: float
     complementarity_max: float
@@ -61,7 +58,7 @@ class LCPDiagnostics:
     exercise_set: tuple[bool, ...]
     message: str
     solve_time_sec: float
-    solver: str = "projected_sor"
+    solver: str = "policy_iteration"
     backend_reason: str = ""
     linear_iterations: int = 0
 
@@ -72,7 +69,6 @@ class LCPDiagnostics:
             "success": self.success,
             "iterations": self.iterations,
             "tolerance": self.tolerance,
-            "relaxation": self.relaxation,
             "primal_violation_max": self.primal_violation_max,
             "dual_violation_max": self.dual_violation_max,
             "complementarity_max": self.complementarity_max,
@@ -122,13 +118,21 @@ class LCPConvergenceError(RuntimeError):
         self.diagnostics = diagnostics
 
 
-class ProjectedSORSolver:
-    """Reference projected-SOR solver for sparse lower-obstacle LCPs."""
+class PolicyIterationSolver:
+    """Policy-iteration solver for sparse lower-obstacle LCPs.
 
-    def __init__(self, settings: ProjectedSORSolverSettings | None = None):
-        """Store projected-SOR settings, using conservative defaults if absent."""
+    Each iteration fixes the exercised rows at the obstacle and solves the other
+    rows directly, then exercises where ``values - obstacle`` is below the
+    diagonally scaled residual (Reisinger and Witte,
+    https://arxiv.org/abs/1012.4976). It converges in finitely many steps when
+    ``matrix`` is an M-matrix. Otherwise it may reach ``max_iterations``, which is
+    reported as a failure.
+    """
 
-        self.settings = settings or ProjectedSORSolverSettings()
+    def __init__(self, settings: PolicyIterationSettings | None = None):
+        """Store policy-iteration settings, using the defaults if absent."""
+
+        self.settings = settings or PolicyIterationSettings()
 
     def solve(
         self,
@@ -140,81 +144,63 @@ class ProjectedSORSolver:
         """Solve ``problem`` and optionally raise on nonconvergence."""
 
         matrix, rhs, obstacle = validate_discrete_lcp(problem)
+        tolerance = self.settings.tolerance
         started = perf_counter()
         if initial is None:
             values = obstacle.copy()
         else:
-            values = np.maximum(np.asarray(initial, dtype=float).copy(), obstacle)
+            values = np.maximum(np.asarray(initial, dtype=float), obstacle)
             if values.shape != rhs.shape:
                 raise ValueError("initial LCP iterate must match rhs shape")
-        previous = values.copy()
-        diagnostics = _diagnostics(
-            matrix,
-            rhs,
-            obstacle,
-            values,
-            success=False,
-            iterations=0,
-            settings=self.settings,
-            max_update=np.inf,
-            message="projected SOR not yet run",
-            solve_time_sec=0.0,
+        diagonal = matrix.diagonal()
+        message = (
+            "policy iteration did not converge within "
+            f"{self.settings.max_iterations} iterations"
         )
-        for iteration in range(1, self.settings.max_iterations + 1):
-            previous[:] = values
-            _projected_sor_sweep(
-                matrix, rhs, obstacle, values, self.settings.relaxation
+        success = False
+        max_update = 0.0
+        iterations = 0
+        while not success and iterations < self.settings.max_iterations:
+            previous = values
+            hold = np.flatnonzero(
+                previous - obstacle >= (matrix @ previous - rhs) / diagonal
             )
-            max_update = (
-                float(np.max(np.abs(values - previous))) if values.size else 0.0
+            values = obstacle.copy()
+            if hold.size:
+                rows = matrix[hold]
+                reduced = sps.csc_matrix(rows[:, hold])
+                # The unknowns are the held nodes; exercised ones move to the right.
+                values[hold] = 0.0
+                try:
+                    values[hold] = spla.splu(reduced).solve(rhs[hold] - rows @ values)
+                except RuntimeError as error:
+                    values = previous
+                    message = f"policy iteration met a singular system: {error}"
+                    break
+            iterations += 1
+            max_update = float(np.max(np.abs(values - previous)))
+            residual = matrix @ values - rhs
+            slack = values - obstacle
+            success = bool(
+                np.max(np.abs(np.minimum(slack, residual))) <= tolerance
+                and np.max(np.abs(slack * residual)) <= tolerance
             )
-            diagnostics = _diagnostics(
-                matrix,
-                rhs,
-                obstacle,
-                values,
-                success=False,
-                iterations=iteration,
-                settings=self.settings,
-                max_update=max_update,
-                message="projected SOR did not converge",
-                solve_time_sec=perf_counter() - started,
-            )
-            if _has_converged(diagnostics, self.settings.tolerance):
-                diagnostics = _diagnostics(
-                    matrix,
-                    rhs,
-                    obstacle,
-                    values,
-                    success=True,
-                    iterations=iteration,
-                    settings=self.settings,
-                    max_update=max_update,
-                    message="projected SOR converged",
-                    solve_time_sec=perf_counter() - started,
-                )
-                return LCPResult(
-                    values=values.copy(), success=True, diagnostics=diagnostics
-                )
-
-        diagnostics = _diagnostics(
-            matrix,
-            rhs,
-            obstacle,
+        if success:
+            message = "policy iteration converged"
+        diagnostics = evaluate_lcp_solution(
+            problem,
             values,
-            success=False,
-            iterations=self.settings.max_iterations,
-            settings=self.settings,
-            max_update=diagnostics.max_update,
-            message=(
-                f"projected SOR did not converge within {self.settings.max_iterations} iterations"
-            ),
+            tolerance=tolerance,
+            success=success,
+            iterations=iterations,
+            max_update=max_update,
+            message=message,
             solve_time_sec=perf_counter() - started,
+            solver="policy_iteration",
         )
-        result = LCPResult(values=values.copy(), success=False, diagnostics=diagnostics)
-        if fail_on_nonconvergence:
+        if fail_on_nonconvergence and not success:
             raise LCPConvergenceError(diagnostics)
-        return result
+        return LCPResult(values=values, success=success, diagnostics=diagnostics)
 
 
 def _validate_problem(
@@ -237,27 +223,8 @@ def _validate_problem(
         raise ValueError("LCP matrix entries must be finite")
     diagonal = matrix.diagonal()
     if np.any(diagonal <= 0.0):
-        raise ValueError("projected SOR requires a strictly positive matrix diagonal")
+        raise ValueError("LCP requires a strictly positive matrix diagonal")
     return matrix, rhs, obstacle
-
-
-def _projected_sor_sweep(
-    matrix: sps.csr_matrix,
-    rhs: np.ndarray,
-    obstacle: np.ndarray,
-    values: np.ndarray,
-    relaxation: float,
-) -> None:
-    diagonal = matrix.diagonal()
-    for row in range(matrix.shape[0]):
-        start = matrix.indptr[row]
-        end = matrix.indptr[row + 1]
-        cols = matrix.indices[start:end]
-        data = matrix.data[start:end]
-        coupled = float(data @ values[cols] - diagonal[row] * values[row])
-        gauss_seidel = (rhs[row] - coupled) / diagonal[row]
-        relaxed = values[row] + relaxation * (gauss_seidel - values[row])
-        values[row] = max(obstacle[row], relaxed)
 
 
 def validate_discrete_lcp(
@@ -279,7 +246,6 @@ def evaluate_lcp_solution(
     message: str,
     solve_time_sec: float,
     solver: str,
-    relaxation: float = 0.0,
     backend_reason: str = "",
     linear_iterations: int = 0,
 ) -> LCPDiagnostics:
@@ -302,7 +268,6 @@ def evaluate_lcp_solution(
         success=bool(success),
         iterations=int(iterations),
         tolerance=float(tolerance),
-        relaxation=float(relaxation),
         primal_violation_max=_max_or_zero(primal_violation),
         dual_violation_max=_max_or_zero(dual_violation),
         complementarity_max=_max_or_zero(complementarity),
@@ -318,44 +283,6 @@ def evaluate_lcp_solution(
     )
 
 
-def _diagnostics(
-    matrix: sps.csr_matrix,
-    rhs: np.ndarray,
-    obstacle: np.ndarray,
-    values: np.ndarray,
-    *,
-    success: bool,
-    iterations: int,
-    settings: ProjectedSORSolverSettings,
-    max_update: float,
-    message: str,
-    solve_time_sec: float,
-) -> LCPDiagnostics:
-    return evaluate_lcp_solution(
-        DiscreteLCP(matrix=matrix, rhs=rhs, obstacle=obstacle),
-        values,
-        tolerance=settings.tolerance,
-        success=success,
-        iterations=iterations,
-        max_update=max_update,
-        message=message,
-        solve_time_sec=solve_time_sec,
-        solver="projected_sor",
-        relaxation=settings.relaxation,
-    )
-
-
-def _has_converged(diagnostics: LCPDiagnostics, tolerance: float) -> bool:
-    return (
-        diagnostics.primal_violation_max <= tolerance
-        and diagnostics.dual_violation_max <= tolerance
-        and diagnostics.complementarity_max <= tolerance
-        and diagnostics.projected_residual_max <= tolerance
-        and diagnostics.max_update
-        <= max(1.0, diagnostics.projected_residual_max) * tolerance
-    )
-
-
 def _max_or_zero(values: np.ndarray) -> float:
     if values.size == 0:
         return 0.0
@@ -368,8 +295,8 @@ __all__ = [
     "LCPDiagnostics",
     "LCPResult",
     "LCPSolver",
-    "ProjectedSORSolver",
-    "ProjectedSORSolverSettings",
+    "PolicyIterationSettings",
+    "PolicyIterationSolver",
     "evaluate_lcp_solution",
     "validate_discrete_lcp",
 ]
