@@ -308,7 +308,11 @@ def test_composite_boundary_uses_the_product_forward() -> None:
 
 @pytest.mark.parametrize("kind", ["composite_digital", "dual_trigger_protection"])
 def test_digital_prices_are_free_of_half_cell_bias(kind: str) -> None:
-    """Averaging the jump over the nodal cell leaves a second-order error."""
+    """Averaging the jump over the nodal cell leaves a second-order error.
+
+    Halving the cell must divide the error by about four. One tolerance on one grid
+    can pass because a first-order bias cancels against the discretisation error.
+    """
     model = _one_regime_model(rho=0.0)
     if kind == "composite_digital":
         contract = ContractSpec(kind=kind, strike=1.0)
@@ -320,13 +324,18 @@ def test_digital_prices_are_free_of_half_cell_bias(kind: str) -> None:
             (0.03 - 0.01 - 0.5 * 0.12**2) / 0.12
         )
 
-    result = price_contract_fem(
-        model,
-        contract,
-        maturity=1.0,
-        equity_spot=1.0,
-        fx_spot=1.0,
-        grid=FEMGridSpec((-1.0, 1.0), (-0.6, 0.6), 41, 41, 40),
-    )
+    def error(nodes: int) -> float:
+        result = price_contract_fem(
+            model,
+            contract,
+            maturity=1.0,
+            equity_spot=1.0,
+            fx_spot=1.0,
+            grid=FEMGridSpec((-1.0, 1.0), (-0.6, 0.6), nodes, nodes, 80),
+        )
+        return result.mixture_price - exp(-0.03) * probability
 
-    assert result.mixture_price == pytest.approx(exp(-0.03) * probability, abs=2.0e-3)
+    coarse, medium, fine = (error(nodes) for nodes in (21, 41, 81))
+    assert 3.0 < coarse / medium < 5.0
+    assert 3.0 < medium / fine < 5.0
+    assert abs(fine) < 1.0e-3

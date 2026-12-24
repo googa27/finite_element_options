@@ -124,7 +124,12 @@ def fit_markov_baseline(
 def full_markov_high_volatility_probability(
     response: np.ndarray, cfg: VolatilityBenchmarkConfig
 ) -> MarkovHighVolatilityProbability:
-    """Return smoothed probability of the highest-variance Markov regime or failure."""
+    """Return the smoothed probability of the highest-variance regime by date.
+
+    Statsmodels broadcasts ``sigma2`` over the regime ``S_{t-order+1}``, so the
+    variance of date ``t`` belongs to the state smoothed ``order - 1`` dates earlier.
+    Dates before the first such state stay missing.
+    """
 
     try:
         from statsmodels.tsa.regime_switching.markov_autoregression import (
@@ -169,9 +174,11 @@ def full_markov_high_volatility_probability(
         variances = np.array(
             [params[names.index(f"sigma2[{i}]")] for i in range(fitted.k_regimes)]
         )
+        lag = cfg.markov_order - 1
+        first = cfg.markov_order + lag
         aligned = np.full(len(response), np.nan, dtype=float)
-        aligned[cfg.markov_order :] = probs[:, int(np.argmax(variances))]
-        if np.any(~np.isfinite(aligned[cfg.markov_order :])):
+        aligned[first:] = probs[: len(probs) - lag, int(np.argmax(variances))]
+        if np.any(~np.isfinite(aligned[first:])):
             return MarkovHighVolatilityProbability(
                 None,
                 CandidateFailure(

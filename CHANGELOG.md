@@ -14,6 +14,8 @@
 - Regime-switching FEM boundaries use the product forward for composite payoffs,
   and digital payoffs start from nodal-cell averages, which removes a first-order
   bias. The FEM column in `docs/REGIME_SWITCHING_QUANTO_RESEARCH.md` predates this.
+- The smoothed high-volatility probability is dated by the day whose variance it
+  describes. At AR order 2 it was one observation early.
 - Test profiles bound pytest to `>=9,<9.2` while pytest-benchmark 5.3.0 uses
   the removed private `_nodeid` attribute. Reassess when an upstream compatible
   plugin is released; retain actual benchmark execution. Runtime dependencies

@@ -578,6 +578,48 @@ def test_qlike_gate_requires_five_percent_improvement_for_either_sign(
     assert _promotion_decision([candidate], baseline).decision == decision
 
 
+@pytest.mark.calibration
+@pytest.mark.validation
+def test_markov_high_volatility_probability_is_dated_by_its_variance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The probability must describe the day it is stored at, not the next one."""
+
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_contracts import (
+        VolatilityBenchmarkConfig,
+    )
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_markov import (
+        full_markov_high_volatility_probability,
+    )
+
+    rng = np.random.default_rng(0)
+    turbulent = np.zeros(3000, dtype=int)
+    for t in range(1, turbulent.size):
+        turbulent[t] = rng.random() < (0.8 if turbulent[t - 1] else 0.1)
+    response = rng.normal(size=turbulent.size) * np.where(turbulent, 3.0, 0.5)
+    truth = np.array([0.9, 0.2, 0.0, 0.0, 0.25, 9.0, 0.0, 0.0, 0.0, 0.0])
+
+    def smooth_at_truth(self, **_):  # type: ignore[no-untyped-def]
+        fitted = self.smooth(truth)
+        fitted.mle_retvals = {"converged": True}
+        return fitted
+
+    monkeypatch.setattr(type(_markov_ar2(response)), "fit", smooth_at_truth)
+    result = full_markov_high_volatility_probability(
+        response,
+        VolatilityBenchmarkConfig(rolling_window=60, holdout_size=2, markov_regimes=2),
+    )
+
+    probability = np.asarray(result.probability)
+    assert np.isnan(probability[:3]).all() and np.isfinite(probability[3:]).all()
+    mismatch = [
+        np.mean((probability[4:-1] > 0.5) != turbulent[4 + lag : 2999 + lag])
+        for lag in (-1, 0, 1)
+    ]
+    assert mismatch[1] < 0.09
+    assert min(mismatch[0], mismatch[2]) > 1.5 * mismatch[1]
+
+
 @pytest.mark.validation
 def test_markov_high_volatility_probability_returns_typed_failure(
     monkeypatch: pytest.MonkeyPatch,

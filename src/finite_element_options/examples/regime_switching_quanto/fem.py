@@ -249,9 +249,10 @@ def _initial_values(
 
     offsets_x = offsets_y = np.zeros(1)
     if contract.kind in {"composite_digital", "dual_trigger_protection"}:
-        # Coprime sample counts keep samples off a jump through the nodes.
+        # Even counts keep samples off an axis-parallel jump through a node, and 10
+        # against 12 keeps them off the diagonal jump of an equally spaced grid.
         offsets_x = (xs[1] - xs[0]) * ((np.arange(10) + 0.5) / 10 - 0.5)
-        offsets_y = (ys[1] - ys[0]) * ((np.arange(11) + 0.5) / 11 - 0.5)
+        offsets_y = (ys[1] - ys[0]) * ((np.arange(12) + 0.5) / 12 - 0.5)
     return contract.payoff(
         doflocs[0][:, None, None] + offsets_x[:, None],
         doflocs[1][:, None, None] + offsets_y,
