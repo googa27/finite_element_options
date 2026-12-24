@@ -41,7 +41,6 @@ def american_lcp_gate_values(
         tolerance = item.tolerance
         diagnostic_values = {
             "tolerance": tolerance,
-            "relaxation": item.relaxation,
             "primal_violation_max": item.primal_violation_max,
             "dual_violation_max": item.dual_violation_max,
             "complementarity_max": item.complementarity_max,

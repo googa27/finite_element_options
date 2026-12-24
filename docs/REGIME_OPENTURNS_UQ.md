@@ -4,7 +4,7 @@ Privacy class: public-synthetic research evidence only. This report covers the o
 
 ## Decision
 
-Decision: **retain OpenTURNS as an optional, experimental UQ adapter** (`finite-element-options[uncertainty]`) because the canonical run passed all evidence gates:
+Decision: **retain OpenTURNS as an optional, experimental UQ adapter** (`regime-switching-quanto[uncertainty]`) because the canonical run passed all evidence gates:
 
 - real one-regime fixed-FX quanto FEM propagation was reproducible;
 - direct NumPy reference parity passed with declared pooled-null sampling tolerances;
@@ -19,7 +19,7 @@ The lightweight NumPy route remains the direct-reference baseline because it sam
 
 Package extra: `uncertainty = ["openturns>=1.27,<2"]`.
 
-Observed execution used OpenTURNS `1.27.post1`. That release exposes `JointDistribution`, which the canonical artifact records as the constructor actually used; the adapter will select and report `ComposedDistribution` only when a future compatible OpenTURNS release exposes it. The adapter imports OpenTURNS lazily via `require_optional("openturns")`; missing dependency errors name `finite-element-options[uncertainty]` exactly. Public contracts/results are immutable dataclasses containing only JSON-safe values; no OpenTURNS objects cross the boundary.
+Observed execution used OpenTURNS `1.27.post1`. That release exposes `JointDistribution`, which the canonical artifact records as the constructor actually used; the adapter will select and report `ComposedDistribution` only when a future compatible OpenTURNS release exposes it. The adapter imports OpenTURNS lazily via `require_optional("openturns")`; missing dependency errors name `regime-switching-quanto[uncertainty]` exactly. Public contracts/results are immutable dataclasses containing only JSON-safe values; no OpenTURNS objects cross the boundary.
 
 OpenTURNS RNG is process-global, so `uncertainty.openturns_adapter` wraps seeded calls in the shared public `openturns_seeded(...)` re-entrant-lock context, saves `RandomGenerator.GetState()`, calls `RandomGenerator.SetSeed(...)`, and restores `RandomGenerator.SetState(...)` in `finally`. All same-process callers that need this guarantee must use that context; uncoordinated direct OpenTURNS calls can still interfere, so such workloads require separate-process isolation. This deliberately serializes coordinated OpenTURNS use within one interpreter; reproducibility takes priority over thread-level parallelism for this bounded pilot.
 
@@ -167,8 +167,7 @@ Cheap synthetic additive model coefficients `[2.0, 1.0, 0.5, 0.0, 1.5]` over the
 ## Verification commands
 
 ```text
-uv run --extra uncertainty python scripts/run_openturns_uq_pilot.py --output docs/evidence/regime_switching_quanto_openturns_uq_2026-09-04.json --verify
-uv run --extra uncertainty pytest -q tests/examples/test_regime_switching_quanto_openturns_uq.py --no-cov
-python scripts/check_ai_hierarchy_policy.py
+uv run --package regime-switching-quanto --extra uncertainty python scripts/run_openturns_uq_pilot.py --output docs/evidence/regime_switching_quanto_openturns_uq_2026-09-04.json --verify
+uv run --package regime-switching-quanto --extra uncertainty --with pytest-cov pytest -q research/tests/test_regime_switching_quanto_openturns_uq.py --no-cov
 python scripts/check_ci_contract.py
 ```

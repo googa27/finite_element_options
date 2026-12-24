@@ -9,7 +9,6 @@ import pytest
 
 from finite_element_options.core.market import Market
 from finite_element_options.core.vanilla_bs import EuropeanOptionBs
-from finite_element_options.jax_greeks import compute_greeks
 
 
 def _option(
@@ -131,20 +130,3 @@ def test_invalid_inputs_and_zero_variance_sensitivity_fail_closed() -> None:
         option.call_from_variance(1.0, 100.0, -0.04)
     with pytest.raises(ValueError, match="variance sensitivity"):
         option.sensitivity_variance(1.0, 100.0, 0.0)
-
-
-def test_numpy_and_jax_greeks_follow_same_volatility_semantics() -> None:
-    params = dict(s=100.0, k=100.0, r=0.05, q=0.01, sigma=0.2, t=1.0)
-    option = _option(rate=params["r"], carry=params["q"], strike=params["k"])
-
-    delta_np, vega_np = compute_greeks(**params, backend="numpy")
-    assert delta_np == pytest.approx(
-        option.call_delta_from_volatility(params["t"], params["s"], params["sigma"])
-    )
-    assert vega_np == pytest.approx(
-        option.vega_volatility(params["t"], params["s"], params["sigma"])
-    )
-
-    delta_jax, vega_jax = compute_greeks(**params, backend="jax")
-    assert delta_jax == pytest.approx(delta_np, abs=1e-5)
-    assert vega_jax == pytest.approx(vega_np, abs=1e-5)

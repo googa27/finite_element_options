@@ -19,8 +19,8 @@ except ImportError as exc:  # pragma: no cover - this profile must fail, never s
 from finite_element_options.time_integration.lcp import (  # noqa: E402
     DiscreteLCP,
     LCPConvergenceError,
-    ProjectedSORSolver,
-    ProjectedSORSolverSettings,
+    PolicyIterationSettings,
+    PolicyIterationSolver,
 )
 from finite_element_options.validation.evidence.petsc_vi import (  # noqa: E402
     PetscVIAssessmentConfig,
@@ -31,7 +31,7 @@ from finite_element_options.validation.evidence.petsc_vi import (  # noqa: E402
 )
 
 
-def test_petsc_snes_vi_matches_projected_sor_on_coupled_lcp() -> None:
+def test_petsc_snes_vi_matches_policy_iteration_on_coupled_lcp() -> None:
     """SNES VI must solve the same lower-obstacle complementarity convention."""
 
     problem = DiscreteLCP(
@@ -39,11 +39,9 @@ def test_petsc_snes_vi_matches_projected_sor_on_coupled_lcp() -> None:
         rhs=np.array([0.0, 0.0]),
         obstacle=np.array([1.0, 0.0]),
     )
-    reference = ProjectedSORSolver(
-        ProjectedSORSolverSettings(
-            tolerance=1.0e-10, max_iterations=500, relaxation=1.0
-        )
-    ).solve(problem)
+    reference = PolicyIterationSolver(PolicyIterationSettings(tolerance=1.0e-10)).solve(
+        problem
+    )
     result = PetscVISolver(PetscVISolverSettings(tolerance=1.0e-10)).solve(problem)
 
     assert result.success is True
@@ -99,7 +97,7 @@ def test_small_american_put_assessment_runs_both_real_backends() -> None:
         root=Path(__file__).resolve().parents[2],
     )
     assert report["trigger"]["triggered"] is True
-    assert report["projected_sor"]["solve_count"] == 24
+    assert report["policy_iteration"]["solve_count"] == 24
     assert report["petsc_snes_vi"]["solve_count"] == 24
     assert report["decision"]["checks"]["equal_discretization_parity"] is True
     assert report["decision"]["checks"]["typed_failure"] is True

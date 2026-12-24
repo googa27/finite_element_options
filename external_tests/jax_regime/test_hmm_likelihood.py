@@ -12,13 +12,13 @@ from numpyro.infer.util import log_density
 from jax.scipy.special import logsumexp
 import pytest
 from tensorflow_probability.substrates.jax import distributions as tfd
-from finite_element_options.examples.regime_switching_quanto.jax_regime.contracts import (
+from regime_switching_quanto.jax_regime.contracts import (
     NumPyroPriorConfig,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm import (
+from regime_switching_quanto.jax_regime.hmm import (
     numpyro_model,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.forward import (
+from regime_switching_quanto.jax_regime.hmm.forward import (
     gaussian_hmm_log_prob,
 )
 

@@ -20,21 +20,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        from finite_element_options.examples.regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
             canonical_json,
             write_atomic_json,
         )
-        from finite_element_options.examples.regime_switching_quanto.adoption.optional import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.optional import (  # noqa: PLC0415
             require_optional,
         )
-        from finite_element_options.examples.regime_switching_quanto.adoption.uncertainty import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.uncertainty import (  # noqa: PLC0415
             run_openturns_uq_pilot,
         )
 
         require_optional("openturns")
     except ImportError as exc:
         print(
-            "OpenTURNS UQ pilot execution requires finite-element-options[uncertainty] "
+            "OpenTURNS UQ pilot execution requires regime-switching-quanto[uncertainty] "
             f"with openturns>=1.27,<2: {exc}",
             file=sys.stderr,
         )

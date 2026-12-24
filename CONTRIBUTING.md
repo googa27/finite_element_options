@@ -27,7 +27,7 @@ Thank you for your interest in improving `finite_element_options`.
    ```
 2. Run the linters and test suite before submitting a pull request:
    ```bash
-   pydocstyle src/finite_element_options
+   pydocstyle src/finite_element_options research/regime_switching_quanto
    pytest
    ```
 3. Code formatting or lint warnings may be suppressed with `# noqa:`

@@ -95,6 +95,9 @@ class SpaceDiscretization(Protocol):
     def initial_condition(self) -> np.ndarray:
         """Return the initial condition projected on the space."""
 
+    def obstacle(self) -> np.ndarray:
+        """Return the payoff at each degree of freedom, the American lower bound."""
+
     def matrices(
         self,
         theta: float,

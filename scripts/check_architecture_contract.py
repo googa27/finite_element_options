@@ -11,10 +11,8 @@ policy explicit, versioned, and reviewed instead of hidden in ad hoc tests.
 from __future__ import annotations
 
 import argparse
-import ast
 import sys
 import tomllib
-from collections.abc import Iterable
 from pathlib import Path
 
 
@@ -39,32 +37,6 @@ def _has_python(path: Path) -> bool:
     return any(
         child.suffix == ".py" and "__pycache__" not in child.parts
         for child in path.rglob("*.py")
-    )
-
-
-def _module_imports(path: Path) -> set[str]:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    except SyntaxError as exc:  # pragma: no cover - compileall should catch this first, message aids local use.
-        raise AssertionError(f"Cannot parse {path}: {exc}") from exc
-
-    imports: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                imports.add(alias.name)
-                imports.add(alias.name.split(".")[0])
-        elif isinstance(node, ast.ImportFrom):
-            if node.module:
-                imports.add(node.module)
-                imports.add(node.module.split(".")[0])
-    return imports
-
-
-def _matches_prefix(import_name: str, prefixes: Iterable[str]) -> bool:
-    return any(
-        import_name == prefix or import_name.startswith(f"{prefix}.")
-        for prefix in prefixes
     )
 
 
@@ -245,39 +217,6 @@ def validate_contract(repo_root: Path, contract_path: Path) -> list[str]:
                     failures.append(
                         f"{workflow} must contain CI architecture-contract fragment: {fragment!r}"
                     )
-
-    import_rules = contract.get("import_rules", [])
-    if import_rules:
-        if not isinstance(import_rules, list):
-            raise TypeError("[[import_rules]] must be an array of TOML tables")
-        for index, rule in enumerate(import_rules):
-            if not isinstance(rule, dict):
-                raise TypeError(f"import_rules[{index}] must be a TOML table")
-            source = rule.get("source")
-            if not isinstance(source, str):
-                raise TypeError(f"import_rules[{index}].source is required")
-            forbidden = _read_list(rule, "forbidden_prefixes")
-            source_path = repo_root / source
-            if not source_path.exists():
-                continue
-            files = (
-                [source_path]
-                if source_path.is_file()
-                else sorted(source_path.rglob("*.py"))
-            )
-            violations: dict[str, list[str]] = {}
-            for path in files:
-                if "__pycache__" in path.parts:
-                    continue
-                hits = sorted(
-                    imported
-                    for imported in _module_imports(path)
-                    if _matches_prefix(imported, forbidden)
-                )
-                if hits:
-                    violations[str(path.relative_to(repo_root))] = hits
-            if violations:
-                failures.append(f"Import rule violation for {source}: {violations}")
 
     return failures
 

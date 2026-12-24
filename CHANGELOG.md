@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Breaking:** `fdsolver` is removed at its published date, with the `fd` extra.
+  Use `finite_difference_options` for finite-difference solves.
+- **Breaking:** `jax_greeks` is removed, with the `jax` extra. It evaluated the
+  closed Black-Scholes formula, and its `auto` backend changed precision with the
+  measured run time. Use the Greek methods of `EuropeanOptionBs`.
+- **Breaking:** the regime-switching quanto study left the wheel. It is now the
+  separate package `regime_switching_quanto` in `research/`, which owns the
+  `volatility`, `changepoints`, `quantlib`, `identifiability`, `uncertainty` and
+  `jax-regime` extras. Its results and stored evidence are unchanged.
+- **Breaking:** the American lower-obstacle LCP is solved by policy iteration
+  (Reisinger and Witte, arXiv 1012.4976). `PolicyIterationSolver` and
+  `PolicyIterationSettings` replace `ProjectedSORSolver` and
+  `ProjectedSORSolverSettings`; `LCPDiagnostics` has no `relaxation`, and its
+  default `solver` is `policy_iteration`.
+- American exercise uses the payoff at each degree of freedom as obstacle and
+  starting value. The L2 projection used before lies below the payoff near the
+  strike, so prices could fall below intrinsic value. `SpaceDiscretization`
+  implementations need the new `obstacle()` method for American exercise.
+- The Heston CLI route enforces Dirichlet values at both spot edges and prints the
+  price at spot `--k` and variance `--theta`. Calls lacked the upper boundary
+  value and came out about a third too low.
 - Markov AR(2) hold-out forecasts now apply the AR terms to deviations from the
   lagged regime means and mix over joint regimes, matching the statsmodels
   one-step likelihood. The stored volatility benchmark predates this change.
@@ -10,7 +31,6 @@
 - `SpaceSolver.dirichlet` prices boundaries at the solver's time to maturity under
   a `TimeToMaturity` transform, and Heston-3D boundaries discount at the expected
   average of the rate coordinate instead of the payoff's constant rate.
-- The compatibility `fdsolver` low-put boundary subtracts `S_min exp(-q tau)`.
 - Regime-switching FEM boundaries use the product forward for composite payoffs,
   and digital payoffs start from nodal-cell averages, which removes a first-order
   bias. The FEM column in `docs/REGIME_SWITCHING_QUANTO_RESEARCH.md` predates this.

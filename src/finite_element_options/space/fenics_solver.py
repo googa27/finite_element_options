@@ -200,6 +200,10 @@ class FenicsSolver(SpaceDiscretization):
             return np.asarray([self.payoff.call_payoff(s) for s in coords], dtype=float)
         return np.asarray([self.payoff.put_payoff(s) for s in coords], dtype=float)
 
+    def obstacle(self) -> np.ndarray:
+        """Return the payoff at each local DOF, which is the initial condition."""
+        return self.initial_condition()
+
     def matrices(
         self,
         theta: float,

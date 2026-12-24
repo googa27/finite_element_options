@@ -26,7 +26,7 @@ from finite_element_options.space.solver import SpaceSolver
 from finite_element_options.time_integration.lcp import (
     DiscreteLCP,
     LCPConvergenceError,
-    ProjectedSORSolverSettings,
+    PolicyIterationSettings,
 )
 from finite_element_options.time_integration.stepper import ThetaScheme
 from finite_element_options.validation.evidence.serialization import (
@@ -38,7 +38,7 @@ from finite_element_options.validation.evidence.serialization import (
 from .adapter import PetscVISolver, PetscVISolverSettings, petsc_runtime_doctor
 
 
-SCHEMA_VERSION = "petsc-american-vi-assessment/v1"
+SCHEMA_VERSION = "petsc-american-vi-assessment/v2"
 PREDECESSOR_PATH = "docs/evidence/black_scholes_pymor_rom_2026-09-05.json"
 PREDECESSOR_SHA256 = "f30d712e054937ac7e17ea452fc2bcbc0a874087b1ec180caa5e63dc190ea4b7"
 
@@ -58,7 +58,6 @@ class PetscVIAssessmentConfig:
     theta: float = 1.0
     lcp_tolerance: float = 1.0e-9
     max_iterations: int = 10_000
-    psor_relaxation: float = 1.0
     greek_bump: float = 0.02
     grid_abs_tolerance: float = 5.0e-7
     price_abs_tolerance: float = 2.0e-7
@@ -96,8 +95,8 @@ class PetscVIAssessmentConfig:
             raise ValueError(
                 "assessment discretization and iteration controls are too small"
             )
-        if not 0.5 <= self.theta <= 1.0 or not 0.0 < self.psor_relaxation < 2.0:
-            raise ValueError("theta/PSOR relaxation controls are invalid")
+        if not 0.5 <= self.theta <= 1.0:
+            raise ValueError("theta must lie in [0.5, 1]")
         if self.repeats < 3:
             raise ValueError("assessment requires at least three timing repeats")
 
@@ -122,20 +121,20 @@ def run_petsc_vi_assessment(
     space = _space(selected)
     times = np.linspace(0.0, selected.maturity, selected.time_steps + 1)
     european = ThetaScheme(theta=selected.theta).solve(times, space, is_american=False)
-    psor = _solve_psor(selected, space, times)
+    reference = _solve_reference(selected, space, times)
     petsc = _solve_petsc(selected, space, times)
     errors = _parity_errors(
         selected,
         space,
         european,
-        psor["values"],
+        reference["values"],
         petsc["values"],
     )
     timing = _timings(selected)
     failure = _failure_evidence(selected)
     memory = _memory_evidence(space, petsc["backend"])
     residual_passed = (
-        psor["diagnostics"]["projected_residual_max"] <= selected.lcp_tolerance
+        reference["diagnostics"]["projected_residual_max"] <= selected.lcp_tolerance
         and petsc["diagnostics"]["projected_residual_max"] <= selected.lcp_tolerance
     )
     parity_passed = (
@@ -151,7 +150,7 @@ def run_petsc_vi_assessment(
         "runtime_ksp_snes_vi_ts": bool(doctor["passed"]),
         "equal_discretization_parity": parity_passed,
         "american_dominates_european": bool(
-            errors["projected_sor_early_exercise_premium"]
+            errors["policy_iteration_early_exercise_premium"]
             >= -selected.price_abs_tolerance
             and errors["petsc_early_exercise_premium"] >= -selected.price_abs_tolerance
         ),
@@ -188,9 +187,9 @@ def run_petsc_vi_assessment(
             "time_steps": selected.time_steps,
             "theta": selected.theta,
             "matrix_assembly_owner": "scikit-fem/SciPy",
-            "solve_owner": "projected-SOR or PETSc SNES-VI",
+            "solve_owner": "policy iteration or PETSc SNES-VI",
         },
-        "projected_sor": psor["diagnostics"],
+        "policy_iteration": reference["diagnostics"],
         "petsc_snes_vi": {**petsc["diagnostics"], "backend": petsc["backend"]},
         "parity_errors": errors,
         "timing": timing,
@@ -236,7 +235,7 @@ def _trigger_evidence() -> dict[str, object]:
         "reason": "existing validated lower-obstacle route"
         if triggered
         else "trigger absent",
-        "canonical_scipy_solver": "projected_sor",
+        "canonical_scipy_solver": "policy_iteration",
     }
 
 
@@ -259,17 +258,16 @@ def _space(config: PetscVIAssessmentConfig) -> SpaceSolver:
     )
 
 
-def _solve_psor(
+def _solve_reference(
     config: PetscVIAssessmentConfig,
     space: SpaceSolver,
     times: np.ndarray,
 ) -> dict[str, Any]:
     stepper = ThetaScheme(
         theta=config.theta,
-        lcp_solver_settings=ProjectedSORSolverSettings(
+        lcp_solver_settings=PolicyIterationSettings(
             tolerance=config.lcp_tolerance,
             max_iterations=config.max_iterations,
-            relaxation=config.psor_relaxation,
         ),
     )
     started = perf_counter()
@@ -343,58 +341,58 @@ def _parity_errors(
     config: PetscVIAssessmentConfig,
     space: SpaceSolver,
     european: np.ndarray,
-    psor: np.ndarray,
+    reference: np.ndarray,
     petsc: np.ndarray,
 ) -> dict[str, float]:
     european_outputs = _output_values(config, space, european[-1])
-    psor_outputs = _output_values(config, space, psor[-1])
+    reference_outputs = _output_values(config, space, reference[-1])
     petsc_outputs = _output_values(config, space, petsc[-1])
     return {
-        "grid_max_abs": float(np.max(np.abs(psor[-1] - petsc[-1]))),
-        "price_abs": float(abs(psor_outputs[0] - petsc_outputs[0])),
-        "delta_abs": float(abs(psor_outputs[1] - petsc_outputs[1])),
-        "gamma_abs": float(abs(psor_outputs[2] - petsc_outputs[2])),
-        "projected_sor_price": float(psor_outputs[0]),
+        "grid_max_abs": float(np.max(np.abs(reference[-1] - petsc[-1]))),
+        "price_abs": float(abs(reference_outputs[0] - petsc_outputs[0])),
+        "delta_abs": float(abs(reference_outputs[1] - petsc_outputs[1])),
+        "gamma_abs": float(abs(reference_outputs[2] - petsc_outputs[2])),
+        "policy_iteration_price": float(reference_outputs[0]),
         "petsc_price": float(petsc_outputs[0]),
-        "projected_sor_delta": float(psor_outputs[1]),
+        "policy_iteration_delta": float(reference_outputs[1]),
         "petsc_delta": float(petsc_outputs[1]),
-        "projected_sor_gamma": float(psor_outputs[2]),
+        "policy_iteration_gamma": float(reference_outputs[2]),
         "petsc_gamma": float(petsc_outputs[2]),
         "european_price": float(european_outputs[0]),
-        "projected_sor_early_exercise_premium": float(
-            psor_outputs[0] - european_outputs[0]
+        "policy_iteration_early_exercise_premium": float(
+            reference_outputs[0] - european_outputs[0]
         ),
         "petsc_early_exercise_premium": float(petsc_outputs[0] - european_outputs[0]),
     }
 
 
 def _timings(config: PetscVIAssessmentConfig) -> dict[str, Any]:
-    psor_samples: list[float] = []
+    reference_samples: list[float] = []
     petsc_samples: list[float] = []
     for repeat in range(config.repeats):
-        pair = [("psor", psor_samples), ("petsc", petsc_samples)]
+        pair = [("reference", reference_samples), ("petsc", petsc_samples)]
         if repeat % 2:
             pair.reverse()
         for backend, destination in pair:
             space = _space(config)
             times = np.linspace(0.0, config.maturity, config.time_steps + 1)
             started = perf_counter()
-            if backend == "psor":
-                _solve_psor(config, space, times)
+            if backend == "reference":
+                _solve_reference(config, space, times)
             else:
                 _solve_petsc(config, space, times)
             destination.append(perf_counter() - started)
-    psor = _timing_summary(psor_samples)
+    reference = _timing_summary(reference_samples)
     petsc = _timing_summary(petsc_samples)
     return {
         "clock": "time.perf_counter",
         "warmup_policy": "untimed initial parity solve for each backend",
         "backend_order": "alternated by repeat",
         "repeats": config.repeats,
-        "projected_sor": psor,
+        "policy_iteration": reference,
         "petsc": petsc,
-        "petsc_over_psor_runtime_ratio": petsc["median_seconds"]
-        / psor["median_seconds"],
+        "petsc_over_policy_iteration_runtime_ratio": petsc["median_seconds"]
+        / reference["median_seconds"],
     }
 
 

@@ -51,7 +51,6 @@ that source or its results as freshly verified.
 | base | FEM/analytical core | NumPy, SciPy, scikit-fem, SymPy, Pydantic |
 | `calibration` | lightweight deterministic and statsmodels calibration | pandas, statsmodels |
 | `bayesian` | native PyMC inference and ArviZ diagnostics | PyMC, ArviZ |
-| `jax` | existing narrow JAX Greek experiments | JAX |
 | `bayesian-jax` | JAX-native probabilistic inference | PyMC, ArviZ, JAX, NumPyro |
 
 PyMC/ArviZ are no longer installed by the `calibration` extra. This is an explicit `0.2.0` dependency-interface break: migrate Bayesian workflows to Python 3.12 and `[bayesian]` (or `[bayesian-jax]` when NumPyro is required), as recorded in `CHANGELOG.md`. Both Bayesian extras carry `>=3.12,<3.13` dependency markers and their runners fail closed outside Python 3.12. `bayesian-jax` is intentionally distinct from the existing narrow `jax` extra and from scikit-fem/SciPy runtime arrays.

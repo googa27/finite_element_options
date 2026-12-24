@@ -210,7 +210,7 @@ The stable package owns FEM numerical mechanics. The embedded FD implementation,
 
 Production FD behavior migrates to `finite_difference_options`; only time-bounded benchmark or compatibility code may remain. Owner: #50.
 
-Issue #51 repairs the remaining benchmark-oracle role for `fdsolver.py`: it is now documented as a narrow one-dimensional Black-Scholes reference over validated uniform spot/time-to-maturity grids, not a production FD backend. The route fails closed for invalid/nonuniform grids and time grids, uses carry-aware endpoint Dirichlet boundaries with a nonnegative call far-field clamp, eliminates nonzero Dirichlet columns from interior equations, propagates payoff domain errors instead of broad scalar fallback, reuses a constant factorization, and returns labeled xarray coordinates plus route/time/residual/convergence metadata.
+Issue #51 narrowed `fdsolver.py` to a benchmark reference. It was removed at its published removal date; use `finite_difference_options` for finite-difference solves and `core.vanilla_bs` for analytical Black-Scholes values and Greeks.
 
 ### FR-FEM-013 — Optional research and application profiles
 
@@ -267,11 +267,10 @@ The current single `requirements.txt` combines core, FD, UI, calibration, datafr
 | `core` | Native contracts and validated FEM baseline | Bounded NumPy, SciPy and minimal `scikit-fem` |
 | `mesh` | Optional mesh readers/generators | Mesh-specific packages only |
 | `viz` | Plotting and export | Matplotlib/visualization packages |
-| `jax` | Experimental differentiable FEM/Greeks | JAX profile |
 | `calibration` | Deterministic statistical calibration | pandas/xarray/Statsmodels as required |
 | `bayesian` | Python 3.12 Bayesian research workflow | PyMC and ArviZ |
 | `bayesian-jax` | Python 3.12 JAX-native Bayesian research workflow | PyMC, ArviZ, JAX and NumPyro |
-| `jax-regime` | Python 3.12 bivariate HMM/SDE research workflow | Hash-pinned JAX, DYNAMAX, NumPyro and Diffrax; content-addressed PDP input |
+| `jax-regime` | Extra of the `research/` study: Python 3.12 bivariate HMM/SDE research workflow | Hash-pinned JAX, DYNAMAX, NumPyro and Diffrax; content-addressed PDP input |
 | `columnar` | Arrow/Parquet experiment exchange | PyArrow and optional dataframe packages |
 | `fenicsx` | Optional FEniCSx backend | FEniCSx-compatible environment; contract tests run in CI even without runtime |
 | `petsc` | PETSc/petsc4py solver policy | Platform-specific HPC environment; KSP convergence diagnostics fail closed |
@@ -442,7 +441,7 @@ belong to `validation.evidence.public_fixture`; the Black-Scholes thirteen-digit
 policy remains separate. American-LCP diagnostic values belong to
 `validation.evidence.american_lcp`, while the public report and error wrapper stay
 in `validation.verification_gates`. The UQ study parameter/input owner is
-`examples.regime_switching_quanto.adoption.uncertainty.study_parameters`.
+`regime_switching_quanto.adoption.uncertainty.study_parameters`.
 
 Public classes and report/function entry points retain their established modules.
 These extractions preserve the numerical bodies, configuration hash inputs,

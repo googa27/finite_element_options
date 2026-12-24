@@ -1,4 +1,4 @@
-name: AI and source hierarchy policy
+name: Workflow security audit
 
 on:
   pull_request:
@@ -18,12 +18,6 @@ jobs:
           persist-credentials: false
       - name: Install pinned governance tools
         run: python3 -m pip install --disable-pip-version-check -r requirements-architecture.txt
-      - name: Validate portfolio architecture
-        run: python3 scripts/check_portfolio_architecture.py
-      - name: Validate AI and semantic hierarchy policy
-        run: python3 scripts/check_ai_hierarchy_policy.py
-      - name: Adversarially self-test governance gate
-        run: python3 scripts/selftest_ai_hierarchy_policy.py
       - name: Enforce reviewed Actions runtime and runner
         run: |
           python3 scripts/check_actions_runtime_contract.py

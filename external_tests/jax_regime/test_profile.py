@@ -7,32 +7,32 @@ import jax.numpy as jnp
 import jax.random as jr
 import numpy as np
 
-from finite_element_options.examples.regime_switching_quanto.jax_regime.contracts import (
+from regime_switching_quanto.jax_regime.contracts import (
     JaxRegimeStudyConfig,
 )
 
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.dynamax_adapter import (
+from regime_switching_quanto.jax_regime.hmm.dynamax_adapter import (
     dynamax_marginal_log_prob,
     fit_dynamax_hmm,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.forward import (
+from regime_switching_quanto.jax_regime.hmm.forward import (
     forecast_next_state_probs,
     gaussian_hmm_log_prob,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.generator_check import (
+from regime_switching_quanto.jax_regime.hmm.generator_check import (
     check_ctmc_generator,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.numpyro_model import (
+from regime_switching_quanto.jax_regime.hmm.numpyro_model import (
     run_numpyro_hmm,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.pricing.diffrax_sde import (
+from regime_switching_quanto.jax_regime.pricing.diffrax_sde import (
     simulate_diffrax_terminal_states,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.pricing.exact import (
+from regime_switching_quanto.jax_regime.pricing.exact import (
     simulate_exact_terminal_states,
     simulate_regime_paths,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.pricing.validation import (
+from regime_switching_quanto.jax_regime.pricing.validation import (
     martingale_checks,
     refinement_invariance,
     strike_monotonicity,
@@ -124,7 +124,7 @@ def test_numpyro_hmm_runs_marginalized_two_chain_smoke() -> None:
 def test_posterior_repricing_stratifies_draws_within_each_chain(
     monkeypatch: object,
 ) -> None:
-    from finite_element_options.examples.regime_switching_quanto.jax_regime.pricing import (
+    from regime_switching_quanto.jax_regime.pricing import (
         study as pricing_study,
     )
 
@@ -151,7 +151,7 @@ def test_posterior_repricing_stratifies_draws_within_each_chain(
 
 
 def test_statsmodels_var_baseline_scores_identical_bivariate_holdout() -> None:
-    from finite_element_options.examples.regime_switching_quanto.jax_regime.hmm.statsmodels_baseline import (
+    from regime_switching_quanto.jax_regime.hmm.statsmodels_baseline import (
         fit_statsmodels_var_baseline,
     )
 

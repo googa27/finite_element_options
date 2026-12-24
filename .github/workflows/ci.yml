@@ -297,10 +297,12 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
-          pydocstyle src/finite_element_options
+          pydocstyle src/finite_element_options research/regime_switching_quanto
           mypy --ignore-missing-imports --follow-imports=silent src/finite_element_options/contracts src/finite_element_options/validation src/finite_element_options/estimation/bayesian_profile scripts/check_ci_contract.py scripts/run_bayesian_jax_profile.py
       - name: Architecture contract
-        run: python scripts/check_architecture_contract.py
+        run: |
+          python scripts/check_architecture_contract.py
+          lint-imports
       - name: CI contract
         run: python scripts/check_ci_contract.py
       - name: Documentation capability contract
@@ -355,14 +357,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: fd
-            python-version: '3.11'
-            dependency: findiff
-            imports: finite_element_options.fdsolver
-          - profile: jax
-            python-version: '3.11'
-            dependency: jax
-            imports: finite_element_options.jax_greeks
           - profile: calibration
             python-version: '3.11'
             dependency: statsmodels
@@ -382,43 +376,43 @@ jobs:
           - profile: volatility
             python-version: '3.11'
             dependency: arch
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.optional
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.optional
           - profile: volatility
             python-version: '3.12'
             dependency: arch
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.optional
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.optional
           - profile: changepoints
             python-version: '3.11'
             dependency: ruptures
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.optional
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.optional
           - profile: changepoints
             python-version: '3.12'
             dependency: ruptures
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.optional
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.optional
           - profile: quantlib
             python-version: '3.11'
             dependency: QuantLib
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle.state
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.quantlib_oracle.state
           - profile: quantlib
             python-version: '3.12'
             dependency: QuantLib
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle.state
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.quantlib_oracle.state
           - profile: identifiability
             python-version: '3.11'
             dependency: iminuit
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.identifiability,finite_element_options.examples.regime_switching_quanto.adoption.identifiability.contracts
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.identifiability,regime_switching_quanto.adoption.identifiability.contracts
           - profile: identifiability
             python-version: '3.12'
             dependency: iminuit
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.identifiability,finite_element_options.examples.regime_switching_quanto.adoption.identifiability.contracts
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.identifiability,regime_switching_quanto.adoption.identifiability.contracts
           - profile: uncertainty
             python-version: '3.11'
             dependency: openturns
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.uncertainty,finite_element_options.examples.regime_switching_quanto.adoption.uncertainty.contracts
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.uncertainty,regime_switching_quanto.adoption.uncertainty.contracts
           - profile: uncertainty
             python-version: '3.12'
             dependency: openturns
-            imports: finite_element_options.examples.regime_switching_quanto.adoption,finite_element_options.examples.regime_switching_quanto.adoption.uncertainty,finite_element_options.examples.regime_switching_quanto.adoption.uncertainty.contracts
+            imports: regime_switching_quanto.adoption,regime_switching_quanto.adoption.uncertainty,regime_switching_quanto.adoption.uncertainty.contracts
           - profile: reduction
             python-version: '3.11'
             dependency: pymor
@@ -438,7 +432,7 @@ jobs:
           - profile: jax-regime
             python-version: '3.12'
             dependency: dynamax
-            imports: diffrax,jax,numpyro,dynamax,statsmodels,finite_element_options.examples.regime_switching_quanto.jax_regime,finite_element_options.examples.regime_switching_quanto.jax_regime.contracts
+            imports: diffrax,jax,numpyro,dynamax,statsmodels,regime_switching_quanto.jax_regime,regime_switching_quanto.jax_regime.contracts
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -488,7 +482,11 @@ jobs:
               -r "${GITHUB_WORKSPACE}/environments/jax-regime-py312/ci-requirements.lock"
             /tmp/feo-${PROFILE}-check/bin/python -m pip install --require-hashes \
               -r "${GITHUB_WORKSPACE}/environments/jax-regime-py312/requirements.lock"
-            /tmp/feo-${PROFILE}-check/bin/python -m pip install --no-deps "${WHEEL}"
+            /tmp/feo-${PROFILE}-check/bin/python -m pip install --no-deps --no-build-isolation \
+              "${WHEEL}" "${GITHUB_WORKSPACE}/research"
+          elif [[ "${IMPORTS}" == regime_switching_quanto* ]]; then
+            /tmp/feo-${PROFILE}-check/bin/python -m pip install \
+              "${WHEEL}" "${GITHUB_WORKSPACE}/research[${PROFILE}]"
           elif [ "${PROFILE}" = "ui" ] || [ "${PROFILE}" = "viz" ]; then
             /tmp/feo-${PROFILE}-check/bin/python -m pip install --require-hashes \
               -r "${GITHUB_WORKSPACE}/environments/ui-py311-py312/requirements.lock"
@@ -510,7 +508,7 @@ jobs:
               print('optional import OK:', module.__name__)
 
           if os.environ['PROFILE'] == 'quantlib':
-              from finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle.state import (
+              from regime_switching_quanto.adoption.quantlib_oracle.state import (
                   quantlib_evaluation_date,
               )
 
@@ -545,23 +543,23 @@ jobs:
           if [ "${PROFILE}" = "quantlib" ]; then
             /tmp/feo-${PROFILE}-check/bin/python -m pip install pytest pytest-cov -c "${GITHUB_WORKSPACE}/constraints.txt"
             /tmp/feo-${PROFILE}-check/bin/python -m pytest -q \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_adoption_boundaries.py" \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_quantlib_oracle.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_adoption_boundaries.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_quantlib_oracle.py" \
               -k 'quantlib or canonical_artifact_scope' --no-cov
           fi
           if [ "${PROFILE}" = "identifiability" ]; then
             /tmp/feo-${PROFILE}-check/bin/python -m pip install pytest pytest-cov -c "${GITHUB_WORKSPACE}/constraints.txt"
             /tmp/feo-${PROFILE}-check/bin/python -m pytest -q \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_adoption_boundaries.py" \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_iminuit_identifiability.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_adoption_boundaries.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_iminuit_identifiability.py" \
               -k 'identifiability or iminuit' --no-cov
           fi
           if [ "${PROFILE}" = "uncertainty" ]; then
             /tmp/feo-${PROFILE}-check/bin/python -m pip install pytest pytest-cov -c "${GITHUB_WORKSPACE}/constraints.txt"
             cd "${GITHUB_WORKSPACE}"
             /tmp/feo-${PROFILE}-check/bin/python -m pytest -q \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_adoption_boundaries.py" \
-              "${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_openturns_uq.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_adoption_boundaries.py" \
+              "${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_openturns_uq.py" \
               -k 'openturns or uncertainty or canonical_artifact_sha' --no-cov
           fi
           if [ "${PROFILE}" = "reduction" ]; then
@@ -645,7 +643,7 @@ jobs:
       - name: Install audited environment
         run: |
           python -m pip install --upgrade pip 'setuptools>=83'
-          python -m pip install -e '.[build,calibration,fd,io,jax,viz,ui,volatility,changepoints,quantlib,identifiability,uncertainty,reduction]' -c constraints.txt
+          python -m pip install -e '.[build,calibration,io,viz,ui,reduction]' -e './research[volatility,changepoints,quantlib,identifiability,uncertainty]' -c constraints.txt
           python -m pip install pip-audit cyclonedx-bom -c constraints.txt
       - name: Vulnerability audit
         # pyMOR 2026.1 requires diskcache 5.6.3 and no patched PyPI release exists.

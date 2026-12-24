@@ -32,10 +32,8 @@ This module ownership inventory treats the repository as a finite-element numeri
 | `problems/` | validation | Thin backend-neutral problem fixtures and examples; not product ownership | Transitional public fixtures | core | Move problem identity into typed contracts under #48 |
 | `validation/` | validation | Analytical/manufactured/public-synthetic evidence and parity artifacts | Public validation helpers | validation | Feed generated capability matrix under #61 |
 | `integrations/` | validation | Optional Haircut `haircut.solver_backends` plugin boundary; validates QuantProblemSpec records before mesh or assembly work and imports Haircut only when the host runtime supplies it | Entry point only | host-supplied Haircut protocol | Stabilize through #115/#217 backend doctor evidence |
-| `fdsolver.py` | compatibility | Legacy finite-difference reference route retained only for benchmark/parity transition; production FD ownership belongs to `finite_difference_options` | Not re-exported by base package; emits `DeprecationWarning` on `FDSolver`, `solve_system`, and Greek helper use | fd | Removal version `0.3.0`, removal date `2026-10-31`; remove or replace with a benchmark oracle after FD parity and adapter gates (#49/#50) |
 | `data_utils.py` | optional | Experiment snapshot IO and dataframe/xarray utilities | Optional utility | io | Keep outside core import graph |
 | `estimation/` | optional | Outer estimation layer: deterministic/statsmodels calibration at root plus isolated Bayesian/JAX profile subpackage; synthetic unless evidence says otherwise | Optional deterministic and Bayesian research profiles | calibration / bayesian / bayesian-jax | PyMC/ArviZ and NumPyro/JAX remain isolated in `estimation/bayesian_profile/` behind distinct extras |
-| `jax_greeks.py` | optional | Experimental AD Greek route with method/object diagnostics and synchronized JAX timing | Optional research helper | jax | Keep separate from core sensitivity claims; no AD-through-FEM claim until differentiable assembly/solve is validated (#46) |
 | `plots.py` | optional | Plotting helpers | Optional visualization | viz | Keep outside core import graph |
 | `sidebar.py` | app | Streamlit sidebar/application support | UI helper only | ui | Keep outside core import graph |
 | `ui_config.py` | app | Pure-Python UI input validation, capability gating, resource estimates, cache keys and shareable configuration | UI validation helper only | core | Keep import-light; no Streamlit/plotting eager imports |
@@ -47,10 +45,9 @@ This module ownership inventory treats the repository as a finite-element numeri
 This inventory satisfies the #50 ownership requirement by making duplicate ownership explicit and executable:
 
 - every package-root entry is classified as core, validation, compatibility, optional, example, app, or cli;
-- the finite-difference implementation is not a second production owner here: `fdsolver.py` is compatibility-only, behind the `fd` extra, emits a targeted `DeprecationWarning`, and has a removal target tied to FD parity and adapter gates;
-- migration example: production finite-difference solves belong in `finite_difference_options`; `finite_element_options.fdsolver` may be used only as a benchmark/parity oracle until removal version `0.3.0` on `2026-10-31`;
+- the finite-difference implementation is not a second production owner here: the former `fdsolver.py` compatibility module was removed at its published date, so finite-difference solves belong in `finite_difference_options`;
 - root-level executable examples are consolidated into `finite_element_options.examples` so examples run from the installed package tree;
-- UI, plotting, calibration, JAX and IO stacks are optional boundary modules and are forbidden from the FEM core import graph;
+- UI, plotting, calibration and IO stacks are optional boundary modules and are forbidden from the FEM core import graph;
 - the base package import remains lightweight and does not re-export compatibility, UI, plotting, calibration or research modules;
 - architecture tests fail if a new package-root entry appears without a reviewed ownership mapping.
 

@@ -41,8 +41,6 @@ def test_ci_profiles_are_required_and_named() -> None:
     for job in ("package:", "test:", "optional_imports:", "supply_chain:"):
         assert f"  {job}" in text
     for profile in (
-        "fd",
-        "jax",
         "calibration",
         "viz",
         "ui",
@@ -94,8 +92,8 @@ def test_quantlib_optional_pytest_uses_workspace_paths_after_tmp_cd() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     after_tmp_cd = text.split("cd /tmp", 1)[1]
     expected_paths = [
-        '"${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_adoption_boundaries.py"',
-        '"${GITHUB_WORKSPACE}/tests/examples/test_regime_switching_quanto_quantlib_oracle.py"',
+        '"${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_adoption_boundaries.py"',
+        '"${GITHUB_WORKSPACE}/research/tests/test_regime_switching_quanto_quantlib_oracle.py"',
     ]
     pytest_block = after_tmp_cd.split("-k 'quantlib or canonical_artifact_scope'", 1)[0]
     for path in expected_paths:

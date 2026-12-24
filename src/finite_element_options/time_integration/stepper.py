@@ -29,8 +29,8 @@ from finite_element_options.time_integration.lcp import (
     LCPConvergenceError,
     LCPDiagnostics,
     LCPSolver,
-    ProjectedSORSolver,
-    ProjectedSORSolverSettings,
+    PolicyIterationSettings,
+    PolicyIterationSolver,
 )
 
 
@@ -111,7 +111,7 @@ class ThetaScheme(TimeStepper):
         startup_theta: float | None = None,
         startup_steps: int = 0,
         startup_substeps: int = 1,
-        lcp_solver_settings: ProjectedSORSolverSettings | None = None,
+        lcp_solver_settings: PolicyIterationSettings | None = None,
         lcp_solver: LCPSolver | None = None,
     ):
         """Store θ and sparse-direct solver-cache policy.
@@ -154,7 +154,7 @@ class ThetaScheme(TimeStepper):
         if lcp_solver is not None and lcp_solver_settings is not None:
             raise ValueError("pass lcp_solver or lcp_solver_settings, not both")
         self.lcp_solver = (
-            ProjectedSORSolver(lcp_solver_settings)
+            PolicyIterationSolver(lcp_solver_settings)
             if lcp_solver is None
             else lcp_solver
         )
@@ -202,7 +202,9 @@ class ThetaScheme(TimeStepper):
         )
 
         v_tsv = np.empty((len(time_grid), space.Vh.N))
-        current_values = np.asarray(space.initial_condition(), dtype=float)
+        # An American value starts at the payoff it may never fall below.
+        initial = space.obstacle() if is_american else space.initial_condition()
+        current_values = np.asarray(initial, dtype=float)
         v_tsv[0] = current_values
         self.last_lcp_diagnostics = []
 

@@ -285,10 +285,6 @@ def test_base_metadata_keeps_optional_stacks_out_of_core_dependencies() -> None:
 
 def test_advertised_extras_cover_eager_import_dependencies() -> None:
     requires_dist = _requires_dist()
-    assert _has_extra_dependency(requires_dist, "fd", "pandas"), (
-        "The advertised FD extra must install pandas because fdsolver imports "
-        "data_utils.snapshot at module import time."
-    )
     assert _has_extra_dependency(requires_dist, "viz", "streamlit"), (
         "The advertised viz extra must install streamlit because plots imports "
         "streamlit at module import time."
@@ -307,16 +303,10 @@ def test_purpose_specific_adoption_extras_are_advertised() -> None:
 
     requires_dist = _requires_dist()
     expected = {
-        "volatility": "arch",
-        "changepoints": "ruptures",
-        "quantlib": "QuantLib",
-        "identifiability": "iminuit",
-        "uncertainty": "openturns",
         "reduction": "pymor",
         "calibration": "statsmodels",
         "bayesian": "pymc",
         "bayesian-jax": "numpyro",
-        "jax-regime": "dynamax",
     }
     for extra, dependency in expected.items():
         assert _has_extra_dependency(requires_dist, extra, dependency), (
@@ -328,18 +318,6 @@ def test_purpose_specific_adoption_extras_are_advertised() -> None:
     assert _has_extra_dependency(requires_dist, "bayesian", "arviz")
     for dependency in ("arviz", "jax", "pymc", "numpyro"):
         assert _has_extra_dependency(requires_dist, "bayesian-jax", dependency)
-    for dependency in (
-        "diffrax",
-        "dynamax",
-        "fastprogress",
-        "jax",
-        "jaxlib",
-        "numpyro",
-        "statsmodels",
-        "tfp-nightly",
-    ):
-        assert _has_extra_dependency(requires_dist, "jax-regime", dependency)
-    assert not _has_extra_dependency(requires_dist, "jax-regime", "pymc")
     assert not _has_extra_dependency(requires_dist, "petsc", "petsc4py"), (
         "PETSc must remain an explicit matched external environment, not a portable extra"
     )
@@ -352,31 +330,6 @@ def test_purpose_specific_adoption_extras_are_advertised() -> None:
     assert "| `bayesian-jax` |" in prd
     assert "| `jax-regime` |" in prd
     assert "| `bayes` |" not in prd
-
-
-def test_jax_regime_extra_uses_the_exact_evidenced_stack() -> None:
-    expected = {
-        "diffrax": "0.7.2",
-        "dynamax": "1.0.2",
-        "fastprogress": "1.0.3",
-        "jax": "0.11.1",
-        "jaxlib": "0.11.1",
-        "numpyro": "0.21.0",
-        "statsmodels": "0.14.6",
-        "tfp-nightly": "0.26.0.dev20260907",
-    }
-    selected = {
-        canonicalize_name(requirement.name): str(requirement.specifier)
-        for requirement in map(Requirement, _requires_dist())
-        if requirement.marker is not None
-        and requirement.marker.evaluate(
-            {"extra": "jax-regime", "python_version": "3.12"}
-        )
-    }
-    normalized_expected = {
-        canonicalize_name(name): f"=={version}" for name, version in expected.items()
-    }
-    assert {name: selected[name] for name in normalized_expected} == normalized_expected
 
 
 def test_bayesian_split_has_breaking_version_and_migration_evidence() -> None:
@@ -494,6 +447,7 @@ def test_installed_wheel_base_imports_do_not_load_adoption_optional_dependencies
         f"""
         import importlib
         import importlib.abc
+        import importlib.util
         import pathlib
         import sys
 
@@ -513,12 +467,9 @@ def test_installed_wheel_base_imports_do_not_load_adoption_optional_dependencies
                 return None
 
         sys.meta_path.insert(0, BlockAdoptionOptionals())
+        assert importlib.util.find_spec('regime_switching_quanto') is None
         for module_name in (
             'finite_element_options',
-            'finite_element_options.examples.regime_switching_quanto',
-            'finite_element_options.examples.regime_switching_quanto.adoption',
-            'finite_element_options.examples.regime_switching_quanto.adoption.optional',
-            'finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle.state',
             'finite_element_options.validation.evidence.reduced_order',
             'finite_element_options.validation.evidence.reduced_order.pymor_adapter',
             'finite_element_options.validation.evidence.petsc_vi',

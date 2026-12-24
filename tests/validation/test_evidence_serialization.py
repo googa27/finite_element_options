@@ -8,7 +8,7 @@ import pytest
 from finite_element_options.contracts import (
     evidence_serialization as serialization_impl,
 )
-from finite_element_options.examples.regime_switching_quanto.adoption import evidence_io
+from regime_switching_quanto.adoption import evidence_io
 from finite_element_options.validation.evidence.serialization import (
     canonical_json,
     canonical_json_sha256,

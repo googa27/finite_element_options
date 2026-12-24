@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "regime-switching-quanto"
+version = "0.1.0"
+description = "Regime-switching quanto study built on finite-element-options (research only)"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+dependencies = ["finite-element-options", "numpy>=1.24,<3", "scipy>=1.10,<2"]
+
+[project.optional-dependencies]
+jax-regime = [
+    "diffrax==0.7.2; python_version >= '3.12' and python_version < '3.13'",
+    "dynamax==1.0.2; python_version >= '3.12' and python_version < '3.13'",
+    "fastprogress==1.0.3; python_version >= '3.12' and python_version < '3.13'",
+    "jax==0.11.1; python_version >= '3.12' and python_version < '3.13'",
+    "jaxlib==0.11.1; python_version >= '3.12' and python_version < '3.13'",
+    "numpyro==0.21.0; python_version >= '3.12' and python_version < '3.13'",
+    "statsmodels==0.14.6; python_version >= '3.12' and python_version < '3.13'",
+    "tfp-nightly==0.26.0.dev20260907; python_version >= '3.12' and python_version < '3.13'",
+]
+volatility = ["arch>=8,<9"]
+changepoints = ["ruptures>=1.1.10,<2"]
+quantlib = ["QuantLib>=1.43,<2"]
+identifiability = ["iminuit>=2.32,<3"]
+uncertainty = ["openturns>=1.27,<2"]
+
+[tool.setuptools.packages.find]
+include = ["regime_switching_quanto*"]
+
+[tool.uv.sources]
+finite-element-options = { workspace = true }

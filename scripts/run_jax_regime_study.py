@@ -10,11 +10,11 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from finite_element_options.examples.regime_switching_quanto.jax_regime.contracts import (
+from regime_switching_quanto.jax_regime.contracts import (
     EvidenceHash,
     JaxRegimeStudyConfig,
 )
-from finite_element_options.examples.regime_switching_quanto.jax_regime.study import (
+from regime_switching_quanto.jax_regime.study import (
     run_jax_regime_study,
 )
 
@@ -146,7 +146,7 @@ def main() -> int:
             )
         except ValueError as error:
             parser.error(str(error))
-        from finite_element_options.examples.regime_switching_quanto.jax_regime.synthetic import (
+        from regime_switching_quanto.jax_regime.synthetic import (
             run_synthetic_verification,
         )
 

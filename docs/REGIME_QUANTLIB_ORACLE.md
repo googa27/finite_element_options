@@ -16,10 +16,10 @@ It is **not** validation evidence for the full multi-regime regime-switching PDE
 The public spec/result contracts live under:
 
 ```text
-finite_element_options.examples.regime_switching_quanto.adoption.quantlib_oracle
+regime_switching_quanto.adoption.quantlib_oracle
 ```
 
-They contain only stdlib/domain/JSON-safe values: `datetime.date`, strings, floats, bools, lists, and dictionaries. QuantLib handles, dates, calendars, quotes, term structures, processes, options, engines, and exceptions remain inside the adapter. The adoption facade remains lazy, and executing the adapter without QuantLib raises the exact install hint `finite-element-options[quantlib]` for `QuantLib>=1.43,<2`.
+They contain only stdlib/domain/JSON-safe values: `datetime.date`, strings, floats, bools, lists, and dictionaries. QuantLib handles, dates, calendars, quotes, term structures, processes, options, engines, and exceptions remain inside the adapter. The adoption facade remains lazy, and executing the adapter without QuantLib raises the exact install hint `regime-switching-quanto[quantlib]` for `QuantLib>=1.43,<2`.
 
 Unsupported conventions fail before QuantLib state mutation through `QuantLibConventionError(field, received, supported)`. Vanilla reduction invariants also fail before any QuantLib evaluation-date mutation through JSON-safe `QuantLibReductionError(field, received, expected, kind)`: vanilla requires `foreign_rate == domestic_rate`, `fx_vol == 0`, `correlation == 0`, and `fixed_fx == 1`.
 
@@ -74,9 +74,9 @@ Canonical matrix input/spec hash: `123e1535987e14e282e4ab755fe7fdc6e3b73c7764aeb
 Regenerate/verify:
 
 ```bash
-uv run --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
+uv run --package regime-switching-quanto --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
   --output docs/evidence/regime_switching_quanto_quantlib_oracle_2026-09-04.json
-uv run --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
+uv run --package regime-switching-quanto --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
   --output docs/evidence/regime_switching_quanto_quantlib_oracle_2026-09-04.json \
   --verify
 ```
@@ -121,10 +121,10 @@ Case gates:
 Added/updated gates:
 
 ```bash
-uv run --extra quantlib pytest -q \
-  tests/examples/test_regime_switching_quanto_quantlib_oracle.py \
-  tests/examples/test_regime_switching_quanto_adoption_boundaries.py --no-cov
-uv run --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
+uv run --package regime-switching-quanto --extra quantlib --with pytest-cov pytest -q \
+  research/tests/test_regime_switching_quanto_quantlib_oracle.py \
+  research/tests/test_regime_switching_quanto_adoption_boundaries.py --no-cov
+uv run --package regime-switching-quanto --extra quantlib python scripts/run_quantlib_oracle_matrix.py \
   --output docs/evidence/regime_switching_quanto_quantlib_oracle_2026-09-04.json \
   --verify
 ```

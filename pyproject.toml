@@ -34,12 +34,6 @@ fem-options = "finite_element_options.cli:main"
 finite_element_options = "finite_element_options.integrations.haircut_backend:create_backend"
 
 [project.optional-dependencies]
-fd = [
-    "findiff>=0.10,<1",
-    "pandas>=2,<3",
-    "xarray>=2024.1,<2027",
-]
-jax = ["jax>=0.4,<1"]
 calibration = [
     "pandas>=2,<3",
     "statsmodels>=0.14,<1",
@@ -54,21 +48,6 @@ bayesian-jax = [
     "numpyro==0.21.*; python_version >= '3.12' and python_version < '3.13'",
     "pymc==5.26.*; python_version >= '3.12' and python_version < '3.13'",
 ]
-jax-regime = [
-    "diffrax==0.7.2; python_version >= '3.12' and python_version < '3.13'",
-    "dynamax==1.0.2; python_version >= '3.12' and python_version < '3.13'",
-    "fastprogress==1.0.3; python_version >= '3.12' and python_version < '3.13'",
-    "jax==0.11.1; python_version >= '3.12' and python_version < '3.13'",
-    "jaxlib==0.11.1; python_version >= '3.12' and python_version < '3.13'",
-    "numpyro==0.21.0; python_version >= '3.12' and python_version < '3.13'",
-    "statsmodels==0.14.6; python_version >= '3.12' and python_version < '3.13'",
-    "tfp-nightly==0.26.0.dev20260907; python_version >= '3.12' and python_version < '3.13'",
-]
-volatility = ["arch>=8,<9"]
-changepoints = ["ruptures>=1.1.10,<2"]
-quantlib = ["QuantLib>=1.43,<2"]
-identifiability = ["iminuit>=2.32,<3"]
-uncertainty = ["openturns>=1.27,<2"]
 io = [
     "pandas>=2,<3",
     "pyarrow>=23,<24",
@@ -99,9 +78,8 @@ dev = [
     "arch>=8,<9",
     "arviz>=0.23,<1",
     "build>=1,<2",
-    "findiff>=0.10,<1",
     "hypothesis>=6,<7",
-    "jax>=0.4,<1",
+    "import-linter>=2.18,<3",
     "matplotlib>=3.7,<4",
     "pandas>=2,<3",
     "pydocstyle>=6,<7",
@@ -129,10 +107,13 @@ Issues = "https://github.com/googa27/finite_element_options/issues"
 [tool.uv]
 conflicts = [
     [
-        { extra = "bayesian-jax" },
-        { extra = "jax-regime" },
+        { package = "finite-element-options", extra = "bayesian-jax" },
+        { package = "regime-switching-quanto", extra = "jax-regime" },
     ],
 ]
+
+[tool.uv.workspace]
+members = ["research"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -164,7 +145,8 @@ markers = [
     "petsc_external: real PETSc/petsc4py external-profile checks",
     "bayesian_external: isolated Python 3.12+ Bayesian/JAX profile checks",
 ]
-testpaths = ["tests"]
+pythonpath = ["research"]
+testpaths = ["tests", "research/tests"]
 
 [tool.coverage.run]
 source = ["finite_element_options"]
@@ -178,3 +160,79 @@ ignore_missing_imports = true
 [tool.ruff]
 required-version = "==0.12.12"
 line-length = 88
+
+[tool.importlinter]
+root_package = "finite_element_options"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "FEM core does not use app, estimation or research packages"
+type = "forbidden"
+source_modules = [
+    "finite_element_options.contracts",
+    "finite_element_options.core",
+    "finite_element_options.problems",
+    "finite_element_options.space",
+    "finite_element_options.time_integration",
+    "finite_element_options.transform",
+    "finite_element_options.validation",
+]
+forbidden_modules = [
+    "finite_element_options.cli",
+    "finite_element_options.data_utils",
+    "finite_element_options.estimation",
+    "finite_element_options.examples",
+    "finite_element_options.integrations",
+    "finite_element_options.plots",
+    "finite_element_options.sidebar",
+    "finite_element_options.ui_config",
+    "arviz",
+    "diffrax",
+    "dynamax",
+    "equinox",
+    "findiff",
+    "jax",
+    "matplotlib",
+    "numba",
+    "numpyro",
+    "pandas",
+    "plotly",
+    "pyarrow",
+    "pymc",
+    "statsmodels",
+    "streamlit",
+    "tensorflow_probability",
+    "xarray",
+]
+
+[[tool.importlinter.contracts]]
+name = "Importing the package root stays free of implementation packages"
+type = "forbidden"
+as_packages = false
+source_modules = ["finite_element_options"]
+forbidden_modules = [
+    "finite_element_options.**",
+    "arviz",
+    "diffrax",
+    "dynamax",
+    "equinox",
+    "findiff",
+    "jax",
+    "matplotlib",
+    "numba",
+    "numpyro",
+    "pandas",
+    "plotly",
+    "pyarrow",
+    "pymc",
+    "statsmodels",
+    "streamlit",
+    "tensorflow_probability",
+    "xarray",
+]
+
+[[tool.importlinter.contracts]]
+name = "The package does not use the research study or the source directory"
+type = "forbidden"
+source_modules = ["finite_element_options"]
+forbidden_modules = ["regime_switching_quanto", "src"]

@@ -7,8 +7,14 @@ resolution-markers = [
 ]
 conflicts = [[
     { package = "finite-element-options", extra = "bayesian-jax" },
-    { package = "finite-element-options", extra = "jax-regime" },
+    { package = "regime-switching-quanto", extra = "jax-regime" },
 ]]
+
+[manifest]
+members = [
+    "finite-element-options",
+    "regime-switching-quanto",
+]
 
 [[package]]
 name = "absl-py"
@@ -553,22 +559,6 @@ wheels = [
 ]
 
 [[package]]
-name = "findiff"
-version = "0.13.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "sympy" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/81/54/7c14bb5d76ac145d791c55903c2078994545209a1b208d38f3bb2745ac7e/findiff-0.13.1.tar.gz", hash = "sha256:3aad6eda5e707675310d2c37f69bc1f52751184bb48dc49222e2d4af8aa62eff", size = 1603620, upload-time = "2026-02-19T14:14:24.077Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ab/95/7df1aa43a6588f9fe9f5ff64d07516d64394dd6ed50f6203d8887230a4ab/findiff-0.13.1-py3-none-any.whl", hash = "sha256:4768d2b2774d34505949a280e8118b13502e6dbf3551de14e6f4e52584fd249c", size = 37179, upload-time = "2026-02-19T14:14:21.274Z" },
-]
-
-[[package]]
 name = "finite-element-options"
 version = "0.2.0"
 source = { editable = "." }
@@ -601,17 +591,12 @@ calibration = [
     { name = "pandas" },
     { name = "statsmodels" },
 ]
-changepoints = [
-    { name = "ruptures" },
-]
 dev = [
     { name = "arch" },
     { name = "arviz" },
     { name = "build" },
-    { name = "findiff" },
     { name = "hypothesis" },
-    { name = "jax", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "import-linter" },
     { name = "matplotlib" },
     { name = "mypy" },
     { name = "pandas" },
@@ -628,35 +613,10 @@ dev = [
     { name = "twine" },
     { name = "xarray" },
 ]
-fd = [
-    { name = "findiff" },
-    { name = "pandas" },
-    { name = "xarray" },
-]
-identifiability = [
-    { name = "iminuit" },
-]
 io = [
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "xarray" },
-]
-jax = [
-    { name = "jax", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-]
-jax-regime = [
-    { name = "diffrax", marker = "python_full_version >= '3.12'" },
-    { name = "dynamax", marker = "python_full_version >= '3.12'" },
-    { name = "fastprogress", marker = "python_full_version >= '3.12'" },
-    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "numpyro", marker = "python_full_version >= '3.12'" },
-    { name = "statsmodels", marker = "python_full_version >= '3.12'" },
-    { name = "tfp-nightly", marker = "python_full_version >= '3.12'" },
-]
-quantlib = [
-    { name = "quantlib" },
 ]
 reduction = [
     { name = "pymor" },
@@ -664,9 +624,6 @@ reduction = [
 ui = [
     { name = "matplotlib" },
     { name = "streamlit" },
-]
-uncertainty = [
-    { name = "openturns" },
 ]
 validation = [
     { name = "hypothesis" },
@@ -681,32 +638,19 @@ viz = [
     { name = "matplotlib" },
     { name = "streamlit" },
 ]
-volatility = [
-    { name = "arch" },
-]
 
 [package.metadata]
 requires-dist = [
     { name = "arch", marker = "extra == 'dev'", specifier = ">=8,<9" },
-    { name = "arch", marker = "extra == 'volatility'", specifier = ">=8,<9" },
     { name = "arviz", marker = "python_full_version == '3.12.*' and extra == 'bayesian'", specifier = "==0.23.*" },
     { name = "arviz", marker = "python_full_version == '3.12.*' and extra == 'bayesian-jax'", specifier = "==0.23.*" },
     { name = "arviz", marker = "extra == 'dev'", specifier = ">=0.23,<1" },
     { name = "build", marker = "extra == 'build'", specifier = ">=1,<2" },
     { name = "build", marker = "extra == 'dev'", specifier = ">=1,<2" },
-    { name = "diffrax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.7.2" },
-    { name = "dynamax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==1.0.2" },
-    { name = "fastprogress", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==1.0.3" },
-    { name = "findiff", marker = "extra == 'dev'", specifier = ">=0.10,<1" },
-    { name = "findiff", marker = "extra == 'fd'", specifier = ">=0.10,<1" },
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6,<7" },
     { name = "hypothesis", marker = "extra == 'validation'", specifier = ">=6,<7" },
-    { name = "iminuit", marker = "extra == 'identifiability'", specifier = ">=2.32,<3" },
+    { name = "import-linter", marker = "extra == 'dev'", specifier = ">=2.18,<3" },
     { name = "jax", marker = "python_full_version == '3.12.*' and extra == 'bayesian-jax'", specifier = "==0.9.*" },
-    { name = "jax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.11.1" },
-    { name = "jax", marker = "extra == 'dev'", specifier = ">=0.4,<1" },
-    { name = "jax", marker = "extra == 'jax'", specifier = ">=0.4,<1" },
-    { name = "jaxlib", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.11.1" },
     { name = "matplotlib", marker = "extra == 'dev'", specifier = ">=3.7,<4" },
     { name = "matplotlib", marker = "extra == 'ui'", specifier = ">=3.7,<4" },
     { name = "matplotlib", marker = "extra == 'viz'", specifier = ">=3.7,<4" },
@@ -714,11 +658,8 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'validation'", specifier = ">=1.10,<2" },
     { name = "numpy", specifier = ">=1.24,<3" },
     { name = "numpyro", marker = "python_full_version == '3.12.*' and extra == 'bayesian-jax'", specifier = "==0.21.*" },
-    { name = "numpyro", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.21.0" },
-    { name = "openturns", marker = "extra == 'uncertainty'", specifier = ">=1.27,<2" },
     { name = "pandas", marker = "extra == 'calibration'", specifier = ">=2,<3" },
     { name = "pandas", marker = "extra == 'dev'", specifier = ">=2,<3" },
-    { name = "pandas", marker = "extra == 'fd'", specifier = ">=2,<3" },
     { name = "pandas", marker = "extra == 'io'", specifier = ">=2,<3" },
     { name = "pyarrow", marker = "extra == 'dev'", specifier = ">=23,<24" },
     { name = "pyarrow", marker = "extra == 'io'", specifier = ">=23,<24" },
@@ -735,28 +676,23 @@ requires-dist = [
     { name = "pytest-benchmark", marker = "extra == 'validation'", specifier = ">=4,<6" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5,<8" },
     { name = "pytest-cov", marker = "extra == 'validation'", specifier = ">=5,<8" },
-    { name = "quantlib", marker = "extra == 'quantlib'", specifier = ">=1.43,<2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.12.12" },
     { name = "ruff", marker = "extra == 'validation'", specifier = "==0.12.12" },
-    { name = "ruptures", marker = "extra == 'changepoints'", specifier = ">=1.1.10,<2" },
     { name = "ruptures", marker = "extra == 'dev'", specifier = ">=1.1.10,<2" },
     { name = "scikit-fem", specifier = ">=12.0.2,<13" },
     { name = "scipy", specifier = ">=1.10,<2" },
-    { name = "statsmodels", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.14.6" },
     { name = "statsmodels", marker = "extra == 'calibration'", specifier = ">=0.14,<1" },
     { name = "statsmodels", marker = "extra == 'dev'", specifier = ">=0.14,<1" },
     { name = "streamlit", marker = "extra == 'dev'", specifier = ">=1.30,<2" },
     { name = "streamlit", marker = "extra == 'ui'", specifier = ">=1.30,<2" },
     { name = "streamlit", marker = "extra == 'viz'", specifier = ">=1.30,<2" },
     { name = "sympy", specifier = ">=1.12,<2" },
-    { name = "tfp-nightly", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.26.0.dev20260907" },
     { name = "twine", marker = "extra == 'build'", specifier = ">=5,<7" },
     { name = "twine", marker = "extra == 'dev'", specifier = ">=5,<7" },
     { name = "xarray", marker = "extra == 'dev'", specifier = ">=2024.1,<2027" },
-    { name = "xarray", marker = "extra == 'fd'", specifier = ">=2024.1,<2027" },
     { name = "xarray", marker = "extra == 'io'", specifier = ">=2024.1,<2027" },
 ]
-provides-extras = ["fd", "jax", "calibration", "bayesian", "bayesian-jax", "jax-regime", "volatility", "changepoints", "quantlib", "identifiability", "uncertainty", "io", "viz", "ui", "validation", "build", "dev", "reduction"]
+provides-extras = ["calibration", "bayesian", "bayesian-jax", "io", "viz", "ui", "validation", "build", "dev", "reduction"]
 
 [[package]]
 name = "fonttools"
@@ -790,6 +726,44 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/91/f6/e73969782a2ecec280f8a176f2476149dd9dba69d5f8779ec6108a7721e6/gast-0.7.0.tar.gz", hash = "sha256:0bb14cd1b806722e91ddbab6fb86bba148c22b40e7ff11e248974e04c8adfdae", size = 33630, upload-time = "2025-11-29T15:30:05.266Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1d/33/f1c6a276de27b7d7339a34749cc33fa87f077f921969c47185d34a887ae2/gast-0.7.0-py3-none-any.whl", hash = "sha256:99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7", size = 22966, upload-time = "2025-11-29T15:30:03.983Z" },
+]
+
+[[package]]
+name = "grimp"
+version = "3.21"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c7/83/00c33951789de4a5ed1663e3131efb88f599e32e7d3e1af7b19308599871/grimp-3.21.tar.gz", hash = "sha256:90c00c3cd0e734395d96e28fe28998d57c47706b64983a3cdcadaab10cd2af55", size = 837739, upload-time = "2026-12-11T15:20:03.017Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/86/121f99bc3eee06953b2dc01c3a2f4bc23d377a1b07ddd7d1c168ad34fc18/grimp-3.21-cp311-cp311-macosx_10_12_x86_64.whl", hash = "sha256:61a2da145c7e516fbaace762552321ee5886cb593863a19d289e5615e860506a", size = 2159585, upload-time = "2026-12-11T15:17:47.916Z" },
+    { url = "https://files.pythonhosted.org/packages/85/ce/9fddb3b220554214a10b9923e59cabb2410ee0baea32b7b1b30bd42e7b92/grimp-3.21-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:f5551757f20981d03febfb04cbe538c7468165ebd9c5cfbe403702439992f586", size = 2119415, upload-time = "2026-12-11T15:17:49.578Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/1e/7f393ebe2c8c3279fe926a0051139fbcf2cf12a48ce218899ad4ec0d1a5e/grimp-3.21-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0616e4416184032f5d449282197c029804e6b88f0697ce2177df945af2da32d0", size = 2294786, upload-time = "2026-12-11T15:17:50.894Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/1b/592b408fc735418ad5f8b010cf9b9760ffffb82c537fafb6a8ab0f9c9a91/grimp-3.21-cp311-cp311-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:a8584c98b4ae05f4addfd5f24b0d390810d86c4aefd256b9151d6f575e4912bf", size = 2235440, upload-time = "2026-12-11T15:17:52.259Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/70/7d0b2275c6317cb43c65624be4663572363b07f4e169c2e3066a53858b9c/grimp-3.21-cp311-cp311-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:d4c257ebe3d21eca483ecae53676ea3eceaedd9f6f3fe19df8448ef5899e7d38", size = 2381336, upload-time = "2026-12-11T15:17:53.921Z" },
+    { url = "https://files.pythonhosted.org/packages/12/68/f0be33be6d20cfdec090828e6e2261c53257b2bc2b9ded28d46c898f5a20/grimp-3.21-cp311-cp311-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:1f1d3c940da85ae4b7f74eeffb60dc4b0365185d96837963e5d7c4bd61fa86dd", size = 2646985, upload-time = "2026-12-11T15:17:55.198Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/cf/2cbcf15ecc9e5155a19afbf35bae0d0ac9c6e8a7c0be6c6f6e70facffd86/grimp-3.21-cp311-cp311-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:52d0141389968c7347447803d9fab8862ba96abaff8f8a48143e3e402a5c9e74", size = 2375860, upload-time = "2026-12-11T15:17:56.786Z" },
+    { url = "https://files.pythonhosted.org/packages/42/b6/13c9b72669bbc825f7f5e44489fafd22fbec04caaa27fc79bc9186f49c5d/grimp-3.21-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0d30cab041aeb15e2e3d9db2bcdc25df6d64a1192c6613f6816c770d1f23e72f", size = 2302910, upload-time = "2026-12-11T15:17:58.27Z" },
+    { url = "https://files.pythonhosted.org/packages/65/64/ed49570064b5ee16b89e479197f792da13b3f0b4df327a6b852f7400fafb/grimp-3.21-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:b866a7d90c48f742192747c44603abbd8fe64263e9ab6220791379db99bec7aa", size = 2473139, upload-time = "2026-12-11T15:17:59.649Z" },
+    { url = "https://files.pythonhosted.org/packages/03/b0/2bfd75ecd4cdf17f6215856dd1fce3366eab3fcf3cc68ed39ff221d0ceac/grimp-3.21-cp311-cp311-musllinux_1_2_armv7l.whl", hash = "sha256:c6ba352d9759204dfacf04aa6d70b219bedbd9f91653160b709a43334bbd2445", size = 2509675, upload-time = "2026-12-11T15:18:01.085Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/0c/613301c32f19b5dd5617b7bab3f101e2d987368d355eb10a2057351d3b65/grimp-3.21-cp311-cp311-musllinux_1_2_i686.whl", hash = "sha256:11fc41aa2372e77e916d6b2fe8046822a61b97e0784b6e756b87d2576e3212d9", size = 2544400, upload-time = "2026-12-11T15:18:02.324Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/d4/8cc4ecc5b3c6d1f19e92038b98e5ecc075e3a98b5819ce0f3bbade6395f4/grimp-3.21-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:fd181b833e43a6426f24a80988d0eea60bca8a9d31ccebac007d1b306ec35fc8", size = 2561218, upload-time = "2026-12-11T15:18:03.697Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/95/53bbafd2512367784581778cff1904007a85dfcf316cf542b48984f25889/grimp-3.21-cp311-cp311-win32.whl", hash = "sha256:d91779dc21299a4440aa3c13c28dc69098eb2d4c56dabb2e3bd6d5d89b034183", size = 1886996, upload-time = "2026-12-11T15:18:05.113Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/e8/f0adb60ca44d8232cbd3ce6713ac997c376a6b88486ba86e2422c79a4ae0/grimp-3.21-cp311-cp311-win_amd64.whl", hash = "sha256:eb6e247276c2aeb3a3f3b281a3d6137eec8e711de827220726fa48f1c4dc22f2", size = 2014207, upload-time = "2026-12-11T15:18:06.352Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/d3/40104ff06850d8b77b1ee5e80641e4e7903dffe27f1117cadb45a0d72eae/grimp-3.21-cp311-cp311-win_arm64.whl", hash = "sha256:443c479f914175d4784d7fc5dc9e6728822346b85e907c75a71bddd02b2fd0b4", size = 1936436, upload-time = "2026-12-11T15:18:07.963Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/4d/1ec7c82eb3c46e30241bafa6af79aff87b170ca5254d42d770c946e65de9/grimp-3.21-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:a112f043dd659d1048b53afe4342246cf39ce020b1c2b2bec148bf2914e5dd3c", size = 2161588, upload-time = "2026-12-11T15:18:09.409Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/1d/4a117b306d2ffc9641eb53406c5b8653954eb6c6b1d7da92a97fd22175fd/grimp-3.21-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:92e95f14dd4012fbc95be7cd08acc50a2f55030b73de45741eb3b3404fefe8b4", size = 2108200, upload-time = "2026-12-11T15:18:10.701Z" },
+    { url = "https://files.pythonhosted.org/packages/de/82/ff668caac55cb26a9ad6eff5fdbd105920cca5a40a63ee4e2a6136b6427a/grimp-3.21-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:c22214153cd2b4437396fe753d1f62a0dba83a8e79aea63f39bb8f86da7fc8eb", size = 2289044, upload-time = "2026-12-11T15:18:12.126Z" },
+    { url = "https://files.pythonhosted.org/packages/95/e2/ea8cae8b505667e9c63cc7b5441fbf8d31ef0f25adf44894a729b51630bb/grimp-3.21-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:0a8dca006238cd0fca8d094f08fe47320e0dad9089f35b4358cf86d85e6e043c", size = 2232493, upload-time = "2026-12-11T15:18:13.332Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/bc/f37e4f9adf070e53e45e23658e05403f44a35b8b770af4834154a5978a12/grimp-3.21-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:621b35b5a1a737825edb54969e570a1cd211b69b87819cd6d1fb6719900da1cb", size = 2375270, upload-time = "2026-12-11T15:18:14.75Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/64/cb621b90c433c6c328132b99a7bb4edd9b49088c943ad590bea729df695b/grimp-3.21-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:6b26334d7a2ec34da10168214d458ba4882c5498ade5abc17c9d6f527e64cc9f", size = 2641254, upload-time = "2026-12-11T15:18:16.064Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/4a/b1ea66c90f33f3e43eabfb6ec94122c22edc6154a9bf374ec61d76a0af35/grimp-3.21-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:490ce679f62c74fd561e6e668fe27503d736eec0db50c89cc952200e9023e4e3", size = 2371542, upload-time = "2026-12-11T15:18:18.021Z" },
+    { url = "https://files.pythonhosted.org/packages/61/b7/a0aa9a5f9251420f4f0401bae4a118d0012f64c232c750a912f84476ebc5/grimp-3.21-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:05e46747bd9616d917c64ce364eb67a230c9094e14a1e1ded1382e0fe196ad4b", size = 2297228, upload-time = "2026-12-11T15:18:19.698Z" },
+    { url = "https://files.pythonhosted.org/packages/de/b0/b5e87c4d37adb9e9f5b6af0aa49eb96de090611f81159b691cfefe8668a9/grimp-3.21-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:beb95eb85334c7aea503a9149b16ea806fedb7012b2b3e8cf511afb6b75e6e10", size = 2467995, upload-time = "2026-12-11T15:18:21.087Z" },
+    { url = "https://files.pythonhosted.org/packages/09/e2/1faa4ce3351b9eee42804680161eb3720f70f62239ec4f9c17dd4973d639/grimp-3.21-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:89492535f58c56a9c7bd65fc95c5de4d2a863fe7f46e923ab7f57cbb25c76916", size = 2505425, upload-time = "2026-12-11T15:18:22.658Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/5e/ec84a5fad5559af10a3aa25d130d53195f58b6fd1b4d1162a388b42a6286/grimp-3.21-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:6a02c21df8044f00bc7b6e6e093f465871f09141e6c2ee2dd2cc68cab5ad8469", size = 2536798, upload-time = "2026-12-11T15:18:24.148Z" },
+    { url = "https://files.pythonhosted.org/packages/09/44/5659bdd309870c5d09c8fe50f594414429a4c22c6f0169c48987ee3f9702/grimp-3.21-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:f837fa8d9a0d2e0654c74091db7cf587e2d5aa03a24d1ebcbf653d12bb01c3a3", size = 2555712, upload-time = "2026-12-11T15:18:25.483Z" },
+    { url = "https://files.pythonhosted.org/packages/90/73/a447e16179f9bb8a8b5272db0409e4c398028868451b5393d301ca09f6b4/grimp-3.21-cp312-cp312-win32.whl", hash = "sha256:1854b60fe4b7ea4e42d0f0974d1ae39455c5107875aa5341f6fa302e91fb1d4c", size = 1883223, upload-time = "2026-12-11T15:18:26.786Z" },
+    { url = "https://files.pythonhosted.org/packages/02/aa/4dddd691fb330357a3908f2d512d1341570ed8a83c200f89976648ca9b17/grimp-3.21-cp312-cp312-win_amd64.whl", hash = "sha256:57862be56a667382db07e5327505d6c17714a5326cb5f1a218d199e05dc3e801", size = 2011606, upload-time = "2026-12-11T15:18:28.08Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/48/bec663c7628a6af20ff5b7cf7b2d26fbab22326e65a41b402cf171c76daf/grimp-3.21-cp312-cp312-win_arm64.whl", hash = "sha256:799805b21bfd382e53504c3e74b3799525b0184764afce137d4dcff5b313eb0e", size = 1932868, upload-time = "2026-12-11T15:18:29.285Z" },
 ]
 
 [[package]]
@@ -934,6 +908,20 @@ wheels = [
 ]
 
 [[package]]
+name = "import-linter"
+version = "2.18"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "grimp" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/44/07/139ada057c093cb2edd4db303a1eae2bb987fbfa4d9350ae830f770746a3/import_linter-2.18.tar.gz", hash = "sha256:679dc9c428511edbca2bd6911534b3a855f55800a4ec5997bcd22e12e1e16399", size = 1436347, upload-time = "2026-12-17T10:52:49.409Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/72/1dc6b7069adedc86620bd55f00a13d2c45681f61a6a1f8a3426d7ce2f0c5/import_linter-2.18-py3-none-any.whl", hash = "sha256:34977e6775593cbf33d687a89bb14416c2b64d17616fb133f960e33ea1883bac", size = 655197, upload-time = "2026-12-17T10:52:48.171Z" },
+]
+
+[[package]]
 name = "importlib-metadata"
 version = "9.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1005,16 +993,13 @@ version = "0.9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12'",
-    "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "jaxlib", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "ml-dtypes", marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "opt-einsum", marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "jaxlib", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "opt-einsum", marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/92/4c/5aca25abd45fa38dd136e5ae2010376518c67950e1f9408e0c5c93fcf77d/jax-0.9.2.tar.gz", hash = "sha256:42b28017b3e6b57a44b0274cc15f5153239c4873959030399ac1afc009c22365", size = 2662784, upload-time = "2026-03-18T23:28:10.471Z" }
 wheels = [
@@ -1029,11 +1014,11 @@ resolution-markers = [
     "python_full_version >= '3.12'",
 ]
 dependencies = [
-    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "opt-einsum", marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "opt-einsum", marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/90/aa/c3b6ac3863a490661e255d2356802b54d57b533460fa221d30743d81a6c1/jax-0.11.1.tar.gz", hash = "sha256:43e0d45b1dac002eca04c2de73298395225dd0d4651e3f573a540eaa18abfd80", size = 2864119, upload-time = "2026-08-17T20:31:29.938Z" }
 wheels = [
@@ -1046,14 +1031,11 @@ version = "0.9.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12'",
-    "python_full_version < '3.12'",
 ]
 dependencies = [
-    { name = "ml-dtypes", marker = "python_full_version < '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b1/2c/0ba08670ab04f6094f0cda4cdc89818946007d0d1dfefa636eab6c7d5392/jaxlib-0.9.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:785f177c3eb78cb7dc797c55ed5c4b6312141845c9a686957e484bacbfce5e88", size = 58762159, upload-time = "2026-03-18T23:26:55.405Z" },
@@ -1074,9 +1056,9 @@ resolution-markers = [
     "python_full_version >= '3.12'",
 ]
 dependencies = [
-    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra != 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6a/b4/9a7caf8704536e694ab8b4286eb4afa2224f3f75283f370d2246343e7bbc/jaxlib-0.11.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:384f633331c012491ccd65c38d47cd80d4131f5b3852694766bffa9385ddc9f3", size = 63173264, upload-time = "2026-08-17T20:30:07.721Z" },
@@ -1394,7 +1376,6 @@ name = "ml-dtypes"
 version = "0.5.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0e/4a/c27b42ed9b1c7d13d9ba8b6905dece787d6259152f2309338aed29b2447b/ml_dtypes-0.5.4.tar.gz", hash = "sha256:8ab06a50fb9bf9666dd0fe5dfb4676fa2b0ac0f31ecff72a6c3af8e22c063453", size = 692314, upload-time = "2025-11-17T22:32:31.031Z" }
@@ -1576,10 +1557,10 @@ name = "numpyro"
 version = "0.21.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "jax", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-jax-regime') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "jaxlib", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
-    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-jax-regime') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-22-finite-element-options-jax-regime')" },
+    { name = "jax", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
+    { name = "jaxlib", version = "0.9.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' and extra == 'extra-22-finite-element-options-bayesian-jax') or (extra == 'extra-22-finite-element-options-bayesian-jax' and extra == 'extra-23-regime-switching-quanto-jax-regime')" },
+    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-22-finite-element-options-bayesian-jax') and extra == 'extra-23-regime-switching-quanto-jax-regime'" },
     { name = "multipledispatch", marker = "python_full_version >= '3.12'" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "tqdm", marker = "python_full_version >= '3.12'" },
@@ -2173,6 +2154,66 @@ sdist = { url = "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl", hash = "sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231", size = 26766, upload-time = "2025-10-13T15:30:47.625Z" },
 ]
+
+[[package]]
+name = "regime-switching-quanto"
+version = "0.1.0"
+source = { editable = "research" }
+dependencies = [
+    { name = "finite-element-options" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.optional-dependencies]
+changepoints = [
+    { name = "ruptures" },
+]
+identifiability = [
+    { name = "iminuit" },
+]
+jax-regime = [
+    { name = "diffrax", marker = "python_full_version >= '3.12'" },
+    { name = "dynamax", marker = "python_full_version >= '3.12'" },
+    { name = "fastprogress", marker = "python_full_version >= '3.12'" },
+    { name = "jax", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "jaxlib", version = "0.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "numpyro", marker = "python_full_version >= '3.12'" },
+    { name = "statsmodels", marker = "python_full_version >= '3.12'" },
+    { name = "tfp-nightly", marker = "python_full_version >= '3.12'" },
+]
+quantlib = [
+    { name = "quantlib" },
+]
+uncertainty = [
+    { name = "openturns" },
+]
+volatility = [
+    { name = "arch" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "arch", marker = "extra == 'volatility'", specifier = ">=8,<9" },
+    { name = "diffrax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.7.2" },
+    { name = "dynamax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==1.0.2" },
+    { name = "fastprogress", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==1.0.3" },
+    { name = "finite-element-options", editable = "." },
+    { name = "iminuit", marker = "extra == 'identifiability'", specifier = ">=2.32,<3" },
+    { name = "jax", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.11.1" },
+    { name = "jaxlib", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.11.1" },
+    { name = "numpy", specifier = ">=1.24,<3" },
+    { name = "numpyro", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.21.0" },
+    { name = "openturns", marker = "extra == 'uncertainty'", specifier = ">=1.27,<2" },
+    { name = "quantlib", marker = "extra == 'quantlib'", specifier = ">=1.43,<2" },
+    { name = "ruptures", marker = "extra == 'changepoints'", specifier = ">=1.1.10,<2" },
+    { name = "scipy", specifier = ">=1.10,<2" },
+    { name = "statsmodels", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.14.6" },
+    { name = "tfp-nightly", marker = "python_full_version == '3.12.*' and extra == 'jax-regime'", specifier = "==0.26.0.dev20260907" },
+]
+provides-extras = ["jax-regime", "volatility", "changepoints", "quantlib", "identifiability", "uncertainty"]
 
 [[package]]
 name = "requests"

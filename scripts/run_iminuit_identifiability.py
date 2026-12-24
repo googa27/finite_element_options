@@ -19,14 +19,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        from finite_element_options.examples.regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.evidence_io import (  # noqa: PLC0415
             canonical_json,
             write_atomic_json,
         )
-        from finite_element_options.examples.regime_switching_quanto.adoption.optional import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.optional import (  # noqa: PLC0415
             require_optional,
         )
-        from finite_element_options.examples.regime_switching_quanto.adoption.identifiability import (  # noqa: PLC0415
+        from regime_switching_quanto.adoption.identifiability import (  # noqa: PLC0415
             run_iminuit_identifiability_study,
         )
 
@@ -34,7 +34,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ImportError as exc:
         print(
             "iminuit identifiability execution requires "
-            "finite-element-options[identifiability] with iminuit>=2.32,<3: "
+            "regime-switching-quanto[identifiability] with iminuit>=2.32,<3: "
             f"{exc}",
             file=sys.stderr,
         )
