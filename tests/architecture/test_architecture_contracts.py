@@ -7,7 +7,6 @@ only the source-layout container.
 
 from __future__ import annotations
 
-import ast
 import json
 import subprocess
 import sys
@@ -68,31 +67,6 @@ OUTER_LAYER_PACKAGES_AND_MODULES = {
     "ui_config.py",
 }
 
-FORBIDDEN_CORE_IMPORT_PREFIXES = {
-    "streamlit",
-    "matplotlib",
-    "plotly",
-    "pandas",
-    "pymc",
-    "jax",
-    "numba",
-    "xarray",
-    "pyarrow",
-    "statsmodels",
-    "findiff",
-}
-
-FORBIDDEN_INTERNAL_LAYER_IMPORTS = {
-    "cli",
-    "data_utils",
-    "estimation",
-    "examples",
-    "integrations",
-    "plots",
-    "sidebar",
-    "ui_config",
-}
-
 REQUIRED_ARCHITECTURE_PHRASES = {
     "Target package topology",
     "Dependency direction",
@@ -119,57 +93,6 @@ def test_architecture_contract_file_is_executable_source_of_truth() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def _python_files(path: Path) -> list[Path]:
-    if path.is_file():
-        return [path]
-    return sorted(
-        child
-        for child in path.rglob("*.py")
-        if "__pycache__" not in child.parts and "egg-info" not in child.parts
-    )
-
-
-def _package_parts(path: Path) -> list[str]:
-    relative_module = path.relative_to(PACKAGE_ROOT).with_suffix("")
-    parts = list(relative_module.parts)
-    if parts and parts[-1] == "__init__":
-        return parts[:-1]
-    return parts[:-1]
-
-
-def _resolve_import_from_base(path: Path, node: ast.ImportFrom) -> str:
-    module_parts = node.module.split(".") if node.module else []
-    if node.level == 0:
-        return ".".join(module_parts)
-
-    package_parts = _package_parts(path)
-    keep = max(0, len(package_parts) - node.level + 1)
-    return ".".join([*package_parts[:keep], *module_parts])
-
-
-def _imports_from_tree(tree: ast.AST, path: Path) -> set[str]:
-    imports: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                imports.add(alias.name)
-                imports.add(alias.name.split(".")[0])
-        elif isinstance(node, ast.ImportFrom):
-            base = _resolve_import_from_base(path, node)
-            if base:
-                imports.add(base)
-            for alias in node.names:
-                if alias.name == "*":
-                    continue
-                imports.add(f"{base}.{alias.name}" if base else alias.name)
-    return imports
-
-
-def _imports(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    return _imports_from_tree(tree, path)
-
-
 def _load_architecture_contract() -> dict[str, object]:
     return tomllib.loads(ARCHITECTURE_CONTRACT.read_text(encoding="utf-8"))
 
@@ -190,30 +113,6 @@ def _module_ownership_entries() -> dict[str, dict[str, object]]:
     entries = contract.get("module_ownership", [])
     assert isinstance(entries, list), "[[module_ownership]] must be an array."
     return {str(entry["path"]): entry for entry in entries if isinstance(entry, dict)}
-
-
-def _top_level_import(import_name: str) -> str:
-    return import_name.split(".")[0]
-
-
-def _without_package_prefix(import_name: str) -> str:
-    if import_name == PACKAGE:
-        return ""
-    return import_name.removeprefix(f"{PACKAGE}.")
-
-
-def _is_forbidden_core_import(import_name: str) -> bool:
-    if import_name == "src" or import_name.startswith("src."):
-        return True
-
-    if _top_level_import(import_name) in FORBIDDEN_CORE_IMPORT_PREFIXES:
-        return True
-
-    normalized = _without_package_prefix(import_name)
-    return any(
-        normalized == layer or normalized.startswith(f"{layer}.")
-        for layer in FORBIDDEN_INTERNAL_LAYER_IMPORTS
-    )
 
 
 def test_architecture_document_exists_and_covers_required_transition_rules() -> None:
@@ -254,7 +153,7 @@ def test_architecture_yaml_limits_and_exceptions_are_enforced() -> None:
             "src/finite_element_options/contracts/backend_capabilities.py",
         )
     ]
-    assert backend_exception["accepted_ceiling"] == 668
+    assert backend_exception["accepted_ceiling"] == 638
     for entry in exceptions.values():
         assert (
             isinstance(entry["accepted_ceiling"], int) and entry["accepted_ceiling"] > 0
@@ -383,63 +282,6 @@ def test_package_root_entries_are_classified_as_core_or_outer_layer() -> None:
     )
 
 
-def test_import_parser_detects_package_prefixed_and_relative_application_imports() -> (
-    None
-):
-    tree = ast.parse(
-        "from finite_element_options import plots\n"
-        "from finite_element_options.sidebar import render\n"
-        "from finite_element_options import estimation\n"
-        "from ..examples import demo\n"
-        "from .solver import LinearSolver\n"
-        "from numba import njit\n"
-        "import pyarrow\n"
-        "import pandas\n"
-    )
-    imports = _imports_from_tree(tree, PACKAGE_ROOT / "space" / "solver.py")
-    assert {
-        "finite_element_options",
-        "finite_element_options.plots",
-        "finite_element_options.sidebar",
-        "finite_element_options.sidebar.render",
-        "finite_element_options.estimation",
-        "examples",
-        "examples.demo",
-    } <= imports
-    assert all(
-        _is_forbidden_core_import(name)
-        for name in [
-            "src",
-            "src.core",
-            "finite_element_options.plots",
-            "finite_element_options.sidebar.render",
-            "finite_element_options.estimation",
-            "examples",
-            "examples.demo",
-            "numba.njit",
-            "pyarrow",
-            "pandas",
-        ]
-    )
-    assert not _is_forbidden_core_import("space.solver")
-    assert not _is_forbidden_core_import("finite_element_options.core.market")
-
-
-def test_fem_core_does_not_import_application_or_research_stacks() -> None:
-    violations: dict[str, list[str]] = {}
-    for entry in sorted(FEM_CORE_PACKAGES_AND_MODULES):
-        for path in _python_files(PACKAGE_ROOT / entry):
-            relative_path = str(path.relative_to(ROOT))
-            forbidden = sorted(
-                name for name in _imports(path) if _is_forbidden_core_import(name)
-            )
-            if forbidden:
-                violations[relative_path] = forbidden
-    assert not violations, (
-        "FEM core imported application/research-only layers: " + repr(violations)
-    )
-
-
 def test_solver_protocols_do_not_depend_on_signature_introspection() -> None:
     forbidden_fragments = {
         "__code__": "callable bytecode details",
@@ -461,18 +303,6 @@ def test_solver_protocols_do_not_depend_on_signature_introspection() -> None:
     assert not violations, (
         "Solver protocols must use explicit typed contracts instead of introspection: "
         + repr(violations)
-    )
-
-
-def test_base_package_import_surface_stays_lightweight() -> None:
-    imported = _imports(PACKAGE_ROOT / "__init__.py")
-    forbidden = sorted(
-        name
-        for name in imported
-        if _is_forbidden_core_import(name) or name.startswith(f"{PACKAGE}.")
-    )
-    assert not forbidden, "Base package import must remain lightweight: " + repr(
-        forbidden
     )
 
 

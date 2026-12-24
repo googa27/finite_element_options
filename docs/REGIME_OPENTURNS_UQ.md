@@ -169,6 +169,5 @@ Cheap synthetic additive model coefficients `[2.0, 1.0, 0.5, 0.0, 1.5]` over the
 ```text
 uv run --package regime-switching-quanto --extra uncertainty python scripts/run_openturns_uq_pilot.py --output docs/evidence/regime_switching_quanto_openturns_uq_2026-09-04.json --verify
 uv run --package regime-switching-quanto --extra uncertainty --with pytest-cov pytest -q research/tests/test_regime_switching_quanto_openturns_uq.py --no-cov
-python scripts/check_ai_hierarchy_policy.py
 python scripts/check_ci_contract.py
 ```

@@ -300,7 +300,9 @@ jobs:
           pydocstyle src/finite_element_options research/regime_switching_quanto
           mypy --ignore-missing-imports --follow-imports=silent src/finite_element_options/contracts src/finite_element_options/validation src/finite_element_options/estimation/bayesian_profile scripts/check_ci_contract.py scripts/run_bayesian_jax_profile.py
       - name: Architecture contract
-        run: python scripts/check_architecture_contract.py
+        run: |
+          python scripts/check_architecture_contract.py
+          lint-imports
       - name: CI contract
         run: python scripts/check_ci_contract.py
       - name: Documentation capability contract

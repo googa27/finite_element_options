@@ -79,6 +79,7 @@ dev = [
     "arviz>=0.23,<1",
     "build>=1,<2",
     "hypothesis>=6,<7",
+    "import-linter>=2.18,<3",
     "matplotlib>=3.7,<4",
     "pandas>=2,<3",
     "pydocstyle>=6,<7",
@@ -159,3 +160,79 @@ ignore_missing_imports = true
 [tool.ruff]
 required-version = "==0.12.12"
 line-length = 88
+
+[tool.importlinter]
+root_package = "finite_element_options"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "FEM core does not use app, estimation or research packages"
+type = "forbidden"
+source_modules = [
+    "finite_element_options.contracts",
+    "finite_element_options.core",
+    "finite_element_options.problems",
+    "finite_element_options.space",
+    "finite_element_options.time_integration",
+    "finite_element_options.transform",
+    "finite_element_options.validation",
+]
+forbidden_modules = [
+    "finite_element_options.cli",
+    "finite_element_options.data_utils",
+    "finite_element_options.estimation",
+    "finite_element_options.examples",
+    "finite_element_options.integrations",
+    "finite_element_options.plots",
+    "finite_element_options.sidebar",
+    "finite_element_options.ui_config",
+    "arviz",
+    "diffrax",
+    "dynamax",
+    "equinox",
+    "findiff",
+    "jax",
+    "matplotlib",
+    "numba",
+    "numpyro",
+    "pandas",
+    "plotly",
+    "pyarrow",
+    "pymc",
+    "statsmodels",
+    "streamlit",
+    "tensorflow_probability",
+    "xarray",
+]
+
+[[tool.importlinter.contracts]]
+name = "Importing the package root stays free of implementation packages"
+type = "forbidden"
+as_packages = false
+source_modules = ["finite_element_options"]
+forbidden_modules = [
+    "finite_element_options.**",
+    "arviz",
+    "diffrax",
+    "dynamax",
+    "equinox",
+    "findiff",
+    "jax",
+    "matplotlib",
+    "numba",
+    "numpyro",
+    "pandas",
+    "plotly",
+    "pyarrow",
+    "pymc",
+    "statsmodels",
+    "streamlit",
+    "tensorflow_probability",
+    "xarray",
+]
+
+[[tool.importlinter.contracts]]
+name = "The package does not use the research study or the source directory"
+type = "forbidden"
+source_modules = ["finite_element_options"]
+forbidden_modules = ["regime_switching_quanto", "src"]

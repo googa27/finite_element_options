@@ -196,7 +196,6 @@
           "finding": "Dependency-graph properties predict defects, supporting import/coupling hotspot review over cosmetic balancing."
         }
       ],
-      "checker": "python3 scripts/check_ai_hierarchy_policy.py",
       "single_branch_runtime_directory": "review_required_above_minimum_descendant_modules",
       "two_branch_dominance_threshold": 0.95
     }
@@ -517,18 +516,16 @@
         "custom_code_reason": "domain-specific manufactured problem, evidence schema, perturbation gates, and hash validation are repository contracts"
       },
       {
-        "capability": "portfolio architecture bootstrap",
+        "capability": "import boundaries",
         "selected": [
-          "Python standard library JSON parser",
-          "JSON-compatible YAML 1.2 contract"
+          "import-linter 2.18"
         ],
         "alternatives": [
-          "hand-written YAML parser",
-          "mandatory remote governance service"
+          "AST import checker in scripts/check_architecture_contract.py"
         ],
-        "evidence": "docs/ARCHITECTURE.md",
-        "adapter_boundary": "scripts/check_portfolio_architecture.py",
-        "custom_code_reason": "narrow repository-specific fitness function not supplied by a maintained generic package"
+        "evidence": "pyproject.toml [tool.importlinter] and https://import-linter.readthedocs.io/",
+        "adapter_boundary": "Development and CI only.",
+        "custom_code_reason": "None. scripts/check_architecture_contract.py keeps the topology and ownership rules that no maintained package supplies."
       },
       {
         "capability": "governance YAML parsing",
@@ -547,8 +544,7 @@
         "license_evidence": "https://github.com/yaml/pyyaml/blob/6.0.3/LICENSE",
         "api_license_evidence": "https://github.com/yaml/pyyaml/blob/6.0.3/LICENSE",
         "oracle_or_reference_tests": [
-          "scripts/selftest_ai_hierarchy_policy.py",
-          "tests/architecture/test_ai_hierarchy_policy.py"
+          "scripts/selftest_actions_runtime_contract.py"
         ]
       },
       {
@@ -561,14 +557,13 @@
         ],
         "evidence": "requirements-architecture.txt and https://github.com/zizmorcore/zizmor",
         "adapter_boundary": "Offline CI audit of .github workflow definitions; no application runtime coupling.",
-        "custom_code_reason": "The local checker owns portfolio-specific policy while Zizmor supplies maintained security rules.",
+        "custom_code_reason": "scripts/check_actions_runtime_contract.py owns the reviewed runner and action pins; Zizmor supplies the maintained security rules.",
         "maintenance_evidence": "https://github.com/zizmorcore/zizmor/releases/tag/v1.28.0",
         "api_stability_evidence": "https://docs.zizmor.sh/",
         "license_evidence": "https://github.com/zizmorcore/zizmor/blob/v1.28.0/LICENSE",
         "api_license_evidence": "https://github.com/zizmorcore/zizmor/blob/v1.28.0/LICENSE",
         "oracle_or_reference_tests": [
-          ".github/workflows/ai-hierarchy-policy.yml",
-          "scripts/selftest_ai_hierarchy_policy.py"
+          ".github/workflows/ai-hierarchy-policy.yml"
         ]
       },
       {
@@ -664,10 +659,10 @@
       "test": "python -m pytest -q",
       "lint": "ruff check . && ruff format --check .",
       "type": "mypy src",
-      "architecture": "python scripts/check_portfolio_architecture.py && pytest tests/architecture -q",
+      "architecture": "python scripts/check_architecture_contract.py && lint-imports && pytest tests/architecture -q",
       "adoption_closeout": "pytest -q tests/validation/test_adoption_sequence_closeout.py"
     },
-    "ci_workflow": ".github/workflows/portfolio-architecture.yml",
+    "ci_workflow": ".github/workflows/ci.yml",
     "mirror_source": "where pertinent",
     "deterministic_calibration": {
       "owner_issue": 169,
@@ -748,7 +743,7 @@
   "governance": {
     "architecture_source": "docs/ARCHITECTURE.yaml",
     "update_rule": "Update contract, prose, AGENTS, tests, CI, AI/human interfaces, and public API in the same change.",
-    "checker": "scripts/check_portfolio_architecture.py",
+    "checker": "scripts/check_architecture_contract.py",
     "required_documents": [
       "AGENTS.md",
       "docs/ADOPTION_SEQUENCE_CLOSEOUT.md",
@@ -807,8 +802,7 @@
           "source": "https://doi.org/10.1109/ICSE48619.2023.00085",
           "finding": "LLM-assisted test generation can improve coverage when combined with search; generated assertions still require an independent validated oracle."
         }
-      ],
-      "checker": "python3 scripts/check_ai_hierarchy_policy.py"
+      ]
     },
     "github_actions": {
       "action_pinning": "full_length_commit_sha",
@@ -846,7 +840,6 @@
         "workflows": [
           ".github/workflows/ai-hierarchy-policy.yml",
           ".github/workflows/ci.yml",
-          ".github/workflows/portfolio-architecture.yml",
           ".github/workflows/chatgpt-pde-native-solves.yml",
           ".github/workflows/chatgpt-pde-supplement.yml"
         ],
@@ -1038,7 +1031,7 @@
       "reason": "Legacy package fan-out plus the issue #115 canonical Haircut protocol integration package requires 17 immediate runtime entries; further growth must deepen the stable hierarchy.",
       "owner": "googa27 Portfolio Project #24 and finite_element_options #115",
       "risk": "Navigation and coupling remain higher until cohesive subpackages are extracted.",
-      "accepted_ceiling": 17,
+      "accepted_ceiling": 15,
       "refactoring_trigger": "The next feature that would add an immediate runtime entry must first reduce this level to 10 or document a narrower approved replacement exception."
     },
     {
@@ -1047,7 +1040,7 @@
       "reason": "Legacy cohesive/compatibility surface exceeds the new maintainability budget and requires staged extraction rather than a blind split.",
       "owner": "googa27 Portfolio Project #24",
       "risk": "Large context increases change blast radius, review cost, and AI/human navigation burden.",
-      "accepted_ceiling": 668,
+      "accepted_ceiling": 638,
       "refactoring_trigger": "The file may not grow; the next behavioral change must extract a cohesive responsibility behind compatibility tests or reduce the accepted ceiling."
     },
     {

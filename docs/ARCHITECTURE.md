@@ -474,6 +474,7 @@ The package and CI gates for #44/#59 are:
 
 ```bash
 python scripts/check_architecture_contract.py
+lint-imports
 python scripts/check_ci_contract.py
 pytest -q tests/architecture tests/test_packaging_contract.py --no-cov
 python -m build --sdist --wheel
@@ -634,8 +635,7 @@ Source of truth: `docs/ARCHITECTURE.yaml`. Tracking: [Project #24](https://githu
 | Capability | Selected route | Alternatives | Boundary / custom-code rule |
 |---|---|---|---|
 | Existing runtime stack | `numpy`, `pydantic`, `scikit-fem`, `scipy` | Reimplementation from scratch | Preserve public adapters; research maintenance/API/license before additions. |
-| Architecture contract bootstrap | Python standard-library JSON parser over the JSON subset of YAML 1.2 | Hand-written YAML parser; mandatory platform service | Repo-local dependency-free structural gate; richer maintained tools remain repo-specific. |
-| Import/dependency rules | Existing repo lint/import tools where configured; declarative YAML boundary is authoritative | Custom import framework | Keep custom AST checks narrow; use maintained Import Linter/Tach/Ruff/deptry when warranted. |
+| Import/dependency rules | import-linter contracts in `pyproject.toml` | Custom import framework | No custom import checker. |
 | AI interaction | AGENTS + deterministic CLI/contracts + capability discovery + skills | MCP/plugin in every repo | Escalate only after measured interoperability/lifecycle need. |
 
 ### Two-user design
@@ -772,7 +772,6 @@ requirements (PyYAML6.0.3); these commands complement the full CI suite:
 python3 -m pip install -r requirements-architecture.txt
 python3 scripts/check_actions_runtime_contract.py
 python3 scripts/selftest_actions_runtime_contract.py
-python3 scripts/selftest_ai_hierarchy_policy.py
 go run github.com/suzuki-shunsuke/pinact/v4/cmd/pinact@v4.1.0 run -fix=false -no-api
 zizmor --offline --min-severity medium .
 ```

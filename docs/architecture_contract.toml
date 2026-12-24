@@ -62,15 +62,7 @@ required_fragments = [
 
 [ci]
 workflow_paths = [".github/workflows/ci.yml"]
-required_fragments = ["scripts/check_architecture_contract.py", "tests/architecture", "tests/test_packaging_contract.py"]
-
-[[import_rules]]
-source = "src/finite_element_options/core"
-forbidden_prefixes = ["streamlit", "matplotlib", "plotly", "pandas", "pymc", "jax", "numpyro", "dynamax", "diffrax", "tensorflow_probability", "equinox", "numba", "xarray", "pyarrow", "statsmodels", "findiff"]
-
-[[import_rules]]
-source = "src/finite_element_options/space"
-forbidden_prefixes = ["streamlit", "plotly", "pandas", "pymc", "jax", "numpyro", "dynamax", "diffrax", "tensorflow_probability", "equinox", "numba", "xarray", "pyarrow", "statsmodels", "findiff"]
+required_fragments = ["scripts/check_architecture_contract.py", "lint-imports", "tests/architecture", "tests/test_packaging_contract.py"]
 
 [[module_ownership]]
 path = "__init__.py"

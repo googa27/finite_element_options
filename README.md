@@ -178,6 +178,7 @@ ruff check src tests scripts
 pydocstyle src/finite_element_options research/regime_switching_quanto
 mypy --ignore-missing-imports --follow-imports=silent src/finite_element_options/contracts src/finite_element_options/validation scripts/check_ci_contract.py
 python scripts/check_architecture_contract.py
+lint-imports
 python scripts/check_ci_contract.py
 python scripts/generate_capability_docs.py --check
 python scripts/check_readme_examples.py README.md

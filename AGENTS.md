@@ -211,6 +211,7 @@ python -m pip install -e '.[dev]' -c constraints.txt
 python -m build --sdist --wheel
 python -m twine check dist/*
 python scripts/check_architecture_contract.py
+lint-imports
 python scripts/check_ci_contract.py
 pytest -q tests/architecture tests/test_packaging_contract.py --no-cov
 pytest -q
@@ -299,7 +300,7 @@ After the dependency route is sound, apply SOLID, DRY knowledge ownership, suita
 - At each Python `src/` level, count immediate runtime `.py` files and package directories, excluding `__init__.py` and architecture/readme/typing metadata. Default maximum: 10. Deepen hierarchy around stable responsibilities instead of widening it.
 - Default Python module maximum: 500 physical lines. Larger legacy files are exact no-growth exceptions with reason, owner/context, risk, accepted ceiling, and refactoring trigger.
 - Keep `tests/unit`, `tests/integration`, `tests/e2e`, and `tests/architecture`; mirror source where useful. Empty suites document their intended boundary and activation trigger.
-- Architecture tests enforce the YAML contract, source fan-out, module-size ratchets, exception metadata, required docs/suites, and repository-specific import/public-API rules.
+- `scripts/check_architecture_contract.py`, `lint-imports` and the architecture tests enforce package topology, ownership, exception metadata, required docs, and import/public-API rules. Reviewers check source fan-out and module size.
 
 ### Two first-class users
 
@@ -328,7 +329,7 @@ After the dependency route is sound, apply SOLID, DRY knowledge ownership, suita
 - Pin every third-party action to a full-length commit SHA; keep the human-readable release in a comment.
 - Declare least-privilege workflow `permissions`; read-only `contents` is the default.
 - Set `persist-credentials: false` on checkout and provide narrowly scoped credentials only to the step that needs mutation.
-- Validate workflow changes with `python scripts/selftest_ai_hierarchy_policy.py`, then run Pinact with fixing disabled and API access disabled, followed by `zizmor --offline --min-severity medium .`.
+- Validate workflow changes with `python3 scripts/check_actions_runtime_contract.py`, then run Pinact with fixing disabled and API access disabled, followed by `zizmor --offline --min-severity medium .`.
 
 ### Data and core-repository boundaries
 
@@ -346,9 +347,8 @@ Repository posture: Consume FPF contracts; avoid PDP/UI runtime dependencies; em
 - Setup: `python -m pip install -e '.[dev]'`
 - Tests: `python -m pytest -q`
 - Lint/format: `ruff check . && ruff format --check .`
-- Portfolio architecture: `python scripts/check_portfolio_architecture.py`
+- Architecture: `python scripts/check_architecture_contract.py && lint-imports`
 - Governance setup: `python3 -m pip install -r requirements-architecture.txt`
-- AI/hierarchy policy: `python3 scripts/check_ai_hierarchy_policy.py`
 
 If a command is declared unavailable, the activation trigger and replacement command belong in `docs/ARCHITECTURE.yaml`; do not fabricate successful output.
 <!-- PORTFOLIO-CONSTITUTION:END -->
