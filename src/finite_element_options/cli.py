@@ -13,6 +13,7 @@ import numpy as np
 from .core.dynamics_heston import DynamicsParametersHeston
 from .core.market import Market
 from .core.vanilla_bs import EuropeanOptionBs
+from .space.boundary import DirichletBC
 from .space.mesh import create_mesh
 from .space.solver import SpaceSolver
 from .time_integration.stepper import ThetaScheme
@@ -61,6 +62,8 @@ def main(args: Sequence[str] | None = None) -> int:
         return _run_qps(ns)
     if ns.command == "validation":
         return _run_validation(ns)
+    if not (0.0 <= ns.k <= ns.s_max and 0.0 <= ns.theta <= ns.v_max):
+        parser.error("--k and --theta must lie inside [0, --s-max] x [0, --v-max]")
     return _run_legacy_heston(ns)
 
 
@@ -190,7 +193,7 @@ def _run_qps(ns: argparse.Namespace) -> int:
 
 
 def _run_legacy_heston(ns: argparse.Namespace) -> int:
-    """Run the legacy Heston demonstration path kept for CLI compatibility."""
+    """Print the Heston price at spot ``--k`` and variance ``--theta``."""
 
     dh = DynamicsParametersHeston(
         r=ns.r, q=ns.q, kappa=ns.kappa, theta=ns.theta, sig=ns.sig, rho=ns.rho
@@ -204,9 +207,12 @@ def _run_legacy_heston(ns: argparse.Namespace) -> int:
     stepper = ThetaScheme(theta=ns.lam)
 
     values = stepper.solve(
-        times, space, boundary_condition=None, is_american=ns.american
+        times,
+        space,
+        boundary_condition=DirichletBC(["s_min", "s_max"]),
+        is_american=ns.american,
     )
-    print(values[-1])
+    print(float((space.Vh.probes(np.array([[ns.k], [ns.theta]])) @ values[-1])[0]))
     return 0
 
 
