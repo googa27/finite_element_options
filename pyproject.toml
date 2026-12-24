@@ -34,12 +34,6 @@ fem-options = "finite_element_options.cli:main"
 finite_element_options = "finite_element_options.integrations.haircut_backend:create_backend"
 
 [project.optional-dependencies]
-fd = [
-    "findiff>=0.10,<1",
-    "pandas>=2,<3",
-    "xarray>=2024.1,<2027",
-]
-jax = ["jax>=0.4,<1"]
 calibration = [
     "pandas>=2,<3",
     "statsmodels>=0.14,<1",
@@ -99,9 +93,7 @@ dev = [
     "arch>=8,<9",
     "arviz>=0.23,<1",
     "build>=1,<2",
-    "findiff>=0.10,<1",
     "hypothesis>=6,<7",
-    "jax>=0.4,<1",
     "matplotlib>=3.7,<4",
     "pandas>=2,<3",
     "pydocstyle>=6,<7",

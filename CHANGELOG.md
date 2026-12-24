@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Breaking:** `fdsolver` is removed at its published date, with the `fd` extra.
+  Use `finite_difference_options` for finite-difference solves.
+- **Breaking:** `jax_greeks` is removed, with the `jax` extra. It evaluated the
+  closed Black-Scholes formula, and its `auto` backend changed precision with the
+  measured run time. Use the Greek methods of `EuropeanOptionBs`.
 - **Breaking:** the American lower-obstacle LCP is solved by policy iteration
   (Reisinger and Witte, arXiv 1012.4976). `PolicyIterationSolver` and
   `PolicyIterationSettings` replace `ProjectedSORSolver` and
@@ -22,7 +27,6 @@
 - `SpaceSolver.dirichlet` prices boundaries at the solver's time to maturity under
   a `TimeToMaturity` transform, and Heston-3D boundaries discount at the expected
   average of the rate coordinate instead of the payoff's constant rate.
-- The compatibility `fdsolver` low-put boundary subtracts `S_min exp(-q tau)`.
 - Regime-switching FEM boundaries use the product forward for composite payoffs,
   and digital payoffs start from nodal-cell averages, which removes a first-order
   bias. The FEM column in `docs/REGIME_SWITCHING_QUANTO_RESEARCH.md` predates this.

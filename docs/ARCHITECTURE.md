@@ -153,7 +153,7 @@ The machine-readable architecture contract is `docs/architecture_contract.toml`.
 
 ### Module ownership
 
-Issue #50 is governed by `docs/MODULE_OWNERSHIP.md` and the `[[module_ownership]]` table in `docs/architecture_contract.toml`. Every package-root module or package is classified exactly once as `core`, `validation`, `compatibility`, `optional`, `example`, `app`, or `cli`. The finite-difference route `fdsolver.py` is compatibility-only, belongs to `finite_difference_options` for production ownership, requires the `fd` extra, emits targeted `DeprecationWarning`s, and must not be re-exported by the base package. UI, plotting, calibration, JAX and IO modules remain optional outer layers and are forbidden from the FEM core import graph; pure-Python UI validation lives in `ui_config.py` so Streamlit widgets can fail closed before allocation without importing Streamlit in core paths. Executable examples live under `finite_element_options.examples`; duplicate root `examples/` Python files are forbidden by the architecture contract.
+Issue #50 is governed by `docs/MODULE_OWNERSHIP.md` and the `[[module_ownership]]` table in `docs/architecture_contract.toml`. Every package-root module or package is classified exactly once as `core`, `validation`, `compatibility`, `optional`, `example`, `app`, or `cli`. Finite-difference solves belong to `finite_difference_options`; the former `fdsolver.py` compatibility module and the closed-form `jax_greeks.py` helper are removed. UI, plotting, calibration and IO modules remain optional outer layers and are forbidden from the FEM core import graph; pure-Python UI validation lives in `ui_config.py` so Streamlit widgets can fail closed before allocation without importing Streamlit in core paths. Executable examples live under `finite_element_options.examples`; duplicate root `examples/` Python files are forbidden by the architecture contract.
 
 The `examples.regime_switching_quanto` research package is an outer validation client. It consumes caller-provided/PDP-exported dataframes but imports no PDP internals, lazily imports statsmodels only during calibration, assembles its coupled scikit-fem operator locally, and exposes its non-production assumptions and failed discontinuous-payoff gates in `REGIME_SWITCHING_QUANTO_RESEARCH.md`. Its cached sparse factorizations report reuse counts; this example does not redefine the canonical core solver policy.
 
@@ -416,7 +416,7 @@ Project #17 exposes `DEFAULT_RELEASED_FEM_SOLVER_CONTRACT` as the public release
 | FEM mesh/space/form/assembly | Stable core |
 | Time stepping and FEM state transfer | Stable core |
 | Sparse solver/factorization policies | Core plus optional solver adapters |
-| `fdsolver.py` or production FD routes | Migrate/remove production FD ownership; keep only the #51 time-bounded, uniform-grid 1D Black-Scholes benchmark oracle with fail-closed route validation, carry-aware/nonnegative-call boundaries, Dirichlet RHS elimination, residual/convergence metadata and factorization-reuse diagnostics. |
+| Production FD routes | Owned by `finite_difference_options`; no finite-difference solver ships here |
 | Black–Scholes/Heston/product classes | Thin validation/example adapters, not core ownership |
 | Calibration and statistical workflows | Optional profile or downstream consumer; issue #45 provides bounded SciPy pricing calibration primitives, but production Heston evidence still requires an injected validated PDE/Fourier/oracle artifact. |
 | pandas/xarray/Arrow persistence | Optional experiment/interop profile |
@@ -492,7 +492,7 @@ Ownership cleanup #50 remains the successor for retiring FD/application duplicat
 |---|---|---|
 | `package` | Build sdist/wheel on Python 3.11 and 3.12, run `twine check`, install the wheel outside the checkout, and upload dist artifacts | Blocking |
 | `test` | Dev-profile tests, Ruff, mypy over contract-critical modules, docstrings, architecture/CI/packaging contracts, coverage XML, JUnit, and validated benchmark smoke artifact | Blocking |
-| `optional_imports` | Clean-wheel imports for `fd`, `jax`, `calibration`, `viz`, `ui`, `volatility`, `changepoints`, `quantlib`, and `identifiability` extras; the `quantlib` profile runs focused #132 oracle/state tests and the `identifiability` profile runs focused #133 profile-likelihood tests on Python 3.11 and 3.12 | Blocking for advertised extras |
+| `optional_imports` | Clean-wheel imports for `calibration`, `viz`, `ui`, `volatility`, `changepoints`, `quantlib`, and `identifiability` extras; the `quantlib` profile runs focused #132 oracle/state tests and the `identifiability` profile runs focused #133 profile-likelihood tests on Python 3.11 and 3.12 | Blocking for advertised extras |
 | `supply_chain` | `pip-audit --skip-editable`, CycloneDX SBOM, and uploaded evidence | Blocking |
 | FEniCSx/PETSc/MPI | Platform-specific solver adapters | Scheduled/opt-in until support is stable |
 | Haircut parity | Clean-wheel plugin and shared fixtures | Blocking for compatibility changes |

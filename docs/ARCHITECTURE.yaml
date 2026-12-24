@@ -1079,15 +1079,6 @@
     },
     {
       "rule": "python_module_max_lines",
-      "path": "src/finite_element_options/jax_greeks.py",
-      "reason": "Legacy cohesive/compatibility surface exceeds the new maintainability budget and requires staged extraction rather than a blind split.",
-      "owner": "googa27 Portfolio Project #24",
-      "risk": "Large context increases change blast radius, review cost, and AI/human navigation burden.",
-      "accepted_ceiling": 579,
-      "refactoring_trigger": "The file may not grow; the next behavioral change must extract a cohesive responsibility behind compatibility tests or reduce the accepted ceiling."
-    },
-    {
-      "rule": "python_module_max_lines",
       "path": "src/finite_element_options/ui_config.py",
       "reason": "Legacy cohesive/compatibility surface exceeds the new maintainability budget and requires staged extraction rather than a blind split.",
       "owner": "googa27 Portfolio Project #24",

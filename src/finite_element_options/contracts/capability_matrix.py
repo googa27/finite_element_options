@@ -300,42 +300,6 @@ DEFAULT_CAPABILITY_RECORDS: tuple[CapabilityRecord, ...] = (
         absence_behavior="Tests skip explicitly when dolfinx/petsc4py are unavailable.",
     ),
     CapabilityRecord(
-        capability_id="FEM-FD-COMPAT-DEPRECATED",
-        title="Finite-difference compatibility shim",
-        status=CapabilityStatus.DEPRECATED,
-        workstream="Compatibility",
-        summary=(
-            "Legacy FD reference route retained only for transition benchmarks "
-            "and parity checks under the fd optional profile."
-        ),
-        evidence_ids=("tests/test_fd_black_scholes.py",),
-        evidence_scope="Compatibility warnings and Black-Scholes parity smoke.",
-        limitations=(
-            "Production finite-difference ownership belongs to "
-            "finite_difference_options; removal target is published."
-        ),
-        optional_extra="fd",
-        absence_behavior="The base wheel does not import findiff/pandas/xarray.",
-    ),
-    CapabilityRecord(
-        capability_id="FEM-JAX-GREEKS-EXPERIMENTAL",
-        title="Optional JAX analytical Greek helper",
-        status=CapabilityStatus.EXPERIMENTAL,
-        workstream="Sensitivities",
-        summary=(
-            "Analytical Black-Scholes Greek helper with method/object "
-            "diagnostics and synchronized JAX timing metadata."
-        ),
-        evidence_ids=("tests/test_jax_greeks.py",),
-        evidence_scope="Analytical helper diagnostics, not AD through FEM assembly.",
-        limitations=(
-            "Does not differentiate the FEM grid solution; numerical-solution "
-            "sensitivities are separate capabilities."
-        ),
-        optional_extra="jax",
-        absence_behavior="The base wheel does not import JAX; optional profile gates import it.",
-    ),
-    CapabilityRecord(
         capability_id="FEM-CALIBRATION-RESEARCH",
         title="Bounded pricing calibration adapters",
         status=CapabilityStatus.EXPERIMENTAL,

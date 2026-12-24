@@ -36,9 +36,7 @@ PACKAGE_ROOT_ENTRIES = {
     "data_utils.py",
     "estimation",
     "examples",
-    "fdsolver.py",
     "integrations",
-    "jax_greeks.py",
     "plots.py",
     "problems",
     "sidebar.py",
@@ -64,9 +62,7 @@ OUTER_LAYER_PACKAGES_AND_MODULES = {
     "data_utils.py",
     "estimation",
     "examples",
-    "fdsolver.py",
     "integrations",
-    "jax_greeks.py",
     "plots.py",
     "sidebar.py",
     "ui_config.py",
@@ -92,26 +88,9 @@ FORBIDDEN_INTERNAL_LAYER_IMPORTS = {
     "estimation",
     "examples",
     "integrations",
-    "jax_greeks",
     "plots",
     "sidebar",
     "ui_config",
-}
-
-# Baseline-aware exception for the pre-existing FD compatibility module. This
-# allows #44 to fix distribution topology without pretending the #50 ownership
-# cleanup has already happened.
-KNOWN_CORE_IMPORT_EXCEPTIONS = {
-    "src/finite_element_options/fdsolver.py": {
-        "data_utils",
-        "data_utils.snapshot",
-        f"{PACKAGE}.data_utils",
-        f"{PACKAGE}.data_utils.snapshot",
-        "findiff",
-        "findiff.FinDiff",
-        "xarray",
-        "xarray.DataArray",
-    },
 }
 
 REQUIRED_ARCHITECTURE_PHRASES = {
@@ -367,18 +346,6 @@ def test_module_ownership_doc_matches_executable_contract() -> None:
         )
 
 
-def test_fdsolver_is_compatibility_only_and_not_base_public_api() -> None:
-    entry = _module_ownership_entries()["fdsolver.py"]
-    assert entry["layer"] == "compatibility"
-    assert entry["owner"] == "finite_difference_options"
-    assert entry["extra"] == "fd"
-    assert entry["removal_version"] == "0.3.0"
-    assert entry["removal_date"] == "2026-10-31"
-    imported = _imports(PACKAGE_ROOT / "__init__.py")
-    assert "fdsolver" not in imported
-    assert f"{PACKAGE}.fdsolver" not in imported
-
-
 def test_examples_are_consolidated_into_installed_package_tree() -> None:
     root_examples = ROOT / "examples"
     if root_examples.exists():
@@ -423,7 +390,6 @@ def test_import_parser_detects_package_prefixed_and_relative_application_imports
         "from finite_element_options import plots\n"
         "from finite_element_options.sidebar import render\n"
         "from finite_element_options import estimation\n"
-        "from finite_element_options.jax_greeks import compute_greeks\n"
         "from ..examples import demo\n"
         "from .solver import LinearSolver\n"
         "from numba import njit\n"
@@ -437,8 +403,6 @@ def test_import_parser_detects_package_prefixed_and_relative_application_imports
         "finite_element_options.sidebar",
         "finite_element_options.sidebar.render",
         "finite_element_options.estimation",
-        "finite_element_options.jax_greeks",
-        "finite_element_options.jax_greeks.compute_greeks",
         "examples",
         "examples.demo",
     } <= imports
@@ -450,7 +414,6 @@ def test_import_parser_detects_package_prefixed_and_relative_application_imports
             "finite_element_options.plots",
             "finite_element_options.sidebar.render",
             "finite_element_options.estimation",
-            "finite_element_options.jax_greeks.compute_greeks",
             "examples",
             "examples.demo",
             "numba.njit",
@@ -467,11 +430,8 @@ def test_fem_core_does_not_import_application_or_research_stacks() -> None:
     for entry in sorted(FEM_CORE_PACKAGES_AND_MODULES):
         for path in _python_files(PACKAGE_ROOT / entry):
             relative_path = str(path.relative_to(ROOT))
-            allowed = KNOWN_CORE_IMPORT_EXCEPTIONS.get(relative_path, set())
             forbidden = sorted(
-                name
-                for name in _imports(path)
-                if _is_forbidden_core_import(name) and name not in allowed
+                name for name in _imports(path) if _is_forbidden_core_import(name)
             )
             if forbidden:
                 violations[relative_path] = forbidden

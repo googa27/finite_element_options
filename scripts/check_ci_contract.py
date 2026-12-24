@@ -58,8 +58,6 @@ REQUIRED_SNIPPETS = {
     "pip audit": "python -m pip_audit",
     "bounded diskcache advisory exception": "--ignore-vuln PYSEC-2026-2447",
     "cyclonedx sbom": "cyclonedx-py environment",
-    "optional fd profile": "profile: fd",
-    "optional jax profile": "profile: jax",
     "optional calibration profile": "profile: calibration",
     "optional viz profile": "profile: viz",
     "optional ui profile": "profile: ui",
@@ -106,8 +104,6 @@ REQUIRED_SNIPPETS = {
 }
 
 OPTIONAL_PROFILE_DEPENDENCIES = {
-    "fd": "findiff",
-    "jax": "jax",
     "calibration": "statsmodels",
     "viz": "matplotlib",
     "ui": "streamlit",
@@ -139,9 +135,7 @@ PY312_ONLY_OPTIONAL_PROFILES = {"bayesian", "bayesian-jax", "jax-regime"}
 SUPPLY_CHAIN_AUDITED_EXTRAS = (
     "build",
     "calibration",
-    "fd",
     "io",
-    "jax",
     "viz",
     "ui",
     "volatility",

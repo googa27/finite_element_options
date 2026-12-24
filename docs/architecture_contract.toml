@@ -17,8 +17,6 @@ allowed_root_modules = [
   "__init__.py",
   "cli.py",
   "data_utils.py",
-  "fdsolver.py",
-  "jax_greeks.py",
   "plots.py",
   "sidebar.py",
   "transform.py",
@@ -138,19 +136,6 @@ treatment = "optional Haircut solver-backend plugin boundary; validates public Q
 public_surface = "entry point only"
 
 [[module_ownership]]
-path = "fdsolver.py"
-layer = "compatibility"
-owner = "finite_difference_options"
-treatment = "legacy FD reference route retained only for benchmark/parity transition"
-public_surface = "not re-exported by base package"
-extra = "fd"
-removal_target = "remove or replace with a benchmark oracle after FD parity and backend adapter gates"
-warning = "DeprecationWarning on FDSolver/solve_system/Greek helper use"
-migration_example = "Use finite_difference_options for production finite-difference solves; keep this module only as finite_element_options benchmark/parity oracle"
-removal_version = "0.3.0"
-removal_date = "2026-10-31"
-
-[[module_ownership]]
 path = "data_utils.py"
 layer = "optional"
 owner = "finite_element_options"
@@ -165,14 +150,6 @@ owner = "finite_element_options"
 treatment = "outer estimation layer: deterministic/statsmodels calibration at root plus isolated Bayesian/JAX profile subpackage"
 public_surface = "optional deterministic and Bayesian research profiles"
 extra = "calibration | bayesian | bayesian-jax"
-
-[[module_ownership]]
-path = "jax_greeks.py"
-layer = "optional"
-owner = "finite_element_options"
-treatment = "experimental AD Greek route with method/object diagnostics and synchronized JAX timing"
-public_surface = "optional research helper"
-extra = "jax"
 
 [[module_ownership]]
 path = "plots.py"

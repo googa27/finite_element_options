@@ -285,10 +285,6 @@ def test_base_metadata_keeps_optional_stacks_out_of_core_dependencies() -> None:
 
 def test_advertised_extras_cover_eager_import_dependencies() -> None:
     requires_dist = _requires_dist()
-    assert _has_extra_dependency(requires_dist, "fd", "pandas"), (
-        "The advertised FD extra must install pandas because fdsolver imports "
-        "data_utils.snapshot at module import time."
-    )
     assert _has_extra_dependency(requires_dist, "viz", "streamlit"), (
         "The advertised viz extra must install streamlit because plots imports "
         "streamlit at module import time."

@@ -41,8 +41,6 @@ def test_ci_profiles_are_required_and_named() -> None:
     for job in ("package:", "test:", "optional_imports:", "supply_chain:"):
         assert f"  {job}" in text
     for profile in (
-        "fd",
-        "jax",
         "calibration",
         "viz",
         "ui",
