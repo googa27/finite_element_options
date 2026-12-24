@@ -3,6 +3,7 @@
 import pydantic as pyd
 import numpy as np
 import skfem as fem
+from scipy.special import exprel
 
 from .cir import (
     cir_conditional_mean,
@@ -79,6 +80,10 @@ class DynamicsParametersHeston3D(
             horizon=th,
             initial_variance=v,
         )
+
+    def mean_rate(self, th, r_val):
+        r"""Return the expected average short rate over ``[t, t+th]``."""
+        return self.theta_r + (r_val - self.theta_r) * exprel(-self.kappa_r * th)
 
     def terminal_mean_variance(self, th, v):
         r"""Return ``\mathbb{E}[V_{t+th} \mid V_t = v]`` under CIR dynamics."""

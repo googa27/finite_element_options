@@ -283,3 +283,59 @@ def test_pricing_results_serialize_without_numpy_leakage() -> None:
     assert "ndarray" not in dumped_fem + dumped_mc
     assert "nodal_mixture_surface" not in fem.to_dict()
     assert fem.nodal_mixture_surface is not None
+
+
+def test_composite_boundary_uses_the_product_forward() -> None:
+    """S*F grows at rd-q; the quanto drift alone would lose the S-F covariance."""
+    model = _one_regime_model(sig_s=0.35, sig_f=0.20, rho=0.8)
+    result = price_contract_fem(
+        model,
+        ContractSpec(kind="composite_call", strike=1.0),
+        maturity=1.0,
+        equity_spot=1.0,
+        fx_spot=1.0,
+        grid=FEMGridSpec((-1.4, 1.4), (-1.4, 1.4), 21, 21, 10),
+        return_surface=True,
+    )
+
+    surface = result.nodal_mixture_surface
+    assert surface is not None
+    corner = int(np.argmax(surface["x"] + surface["y"]))
+    assert surface["value"][corner] == pytest.approx(
+        exp(2.8 - model.dividend_yield) - exp(-model.domestic_rate), rel=1e-12
+    )
+
+
+@pytest.mark.parametrize("kind", ["composite_digital", "dual_trigger_protection"])
+def test_digital_prices_are_free_of_half_cell_bias(kind: str) -> None:
+    """Averaging the jump over the nodal cell leaves a second-order error.
+
+    Halving the cell must divide the error by about four. One tolerance on one grid
+    can pass because a first-order bias cancels against the discretisation error.
+    """
+    model = _one_regime_model(rho=0.0)
+    if kind == "composite_digital":
+        contract = ContractSpec(kind=kind, strike=1.0)
+        vol = sqrt(0.20**2 + 0.12**2)
+        probability = _normal_cdf((0.03 - 0.02 - 0.5 * vol**2) / vol)
+    else:
+        contract = ContractSpec(kind=kind, equity_barrier=1.0, fx_barrier=1.0)
+        probability = _normal_cdf(-(0.01 - 0.02 - 0.5 * 0.20**2) / 0.20) * _normal_cdf(
+            (0.03 - 0.01 - 0.5 * 0.12**2) / 0.12
+        )
+
+    def error(nodes: int) -> float:
+        result = price_contract_fem(
+            model,
+            contract,
+            maturity=1.0,
+            equity_spot=1.0,
+            fx_spot=1.0,
+            grid=FEMGridSpec((-1.0, 1.0), (-0.6, 0.6), nodes, nodes, 80),
+        )
+        return result.mixture_price - exp(-0.03) * probability
+
+    coarse, medium, fine = (error(nodes) for nodes in (21, 41, 81))
+    assert 3.0 < coarse / medium < 5.0
+    assert 3.0 < medium / fine < 5.0
+    assert abs(fine) < 1.0e-3

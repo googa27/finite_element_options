@@ -73,13 +73,13 @@ with Gaussian simulation draws. Predictive log scores and VaR use the fitted
 parameters.
 
 The Markov AR(2) baseline is fitted with statsmodels on the same rolling blocks.
-For each hold-out observation, it propagates filtered regime probabilities with
-statsmodels' transition matrix converted explicitly to row-stochastic
-previous-regime-to-next-regime orientation, forms AR(2) conditional means from
-training or earlier hold-out observations only, emits Gaussian-mixture mean,
-variance, log density, and exact mixture VaR, and only then filters regime
-probabilities with the just-observed value. Its metrics remain diagnostic when
-any baseline fit fails or does not converge; they cannot gate promotion.
+The statsmodels Hamilton filter then runs over the training and hold-out
+responses at the fitted parameters. Each hold-out date is a Gaussian mixture over
+the current and two lagged regimes, weighted by joint probabilities that use only
+earlier observations, with AR(2) terms on deviations from the lagged regime
+means. The log density equals statsmodels' own one-step likelihood; VaR is the
+exact mixture quantile. Its metrics remain diagnostic when any baseline fit fails
+or does not converge; they cannot gate promotion.
 
 ## Held-out metrics
 
@@ -90,6 +90,10 @@ any baseline fit fails or does not converge; they cannot gate promotion.
 | GJR-GARCH, skewed-t | true | 1.214010621890624 | -1.518739638805828 | 3 | 0.023809523809523808 | 0.09463658337600428 |
 | EGARCH, Student-t | true | 1.218907030475227 | -1.5231085639576043 | 5 | 0.03968253968253968 | 0.049816509368429365 |
 | EGARCH, skewed-t | true | 1.2164941339635733 | -1.5198045913289726 | 5 | 0.03968253968253968 | 0.048668962652579216 |
+
+The Markov row was produced before the forecast used lagged regime means and joint
+regimes. It needs a rerun on the private input and is not evidence for the current
+baseline.
 
 ## Changepoint comparison
 

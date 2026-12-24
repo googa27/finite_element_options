@@ -118,10 +118,11 @@ class SpaceSolver:
         return diagnostics
 
     def _projected_payoff(
-        self, x: np.ndarray, *, th_phys: float | None = None
+        self, x: np.ndarray, *, th: float | None = None
     ) -> np.ndarray:
         """Return projected payoff or boundary values for coordinates ``x``.
 
+        ``th`` is the time to maturity, which is the solver time coordinate.
         The helper performs :meth:`~finite_element_options.transform.CoordinateTransform.untransform_state` once and reuses
         the extracted variance inputs when computing mean-variance terms.
         """
@@ -137,18 +138,23 @@ class SpaceSolver:
             payoff_fn = self.payoff.put_payoff
             price_fn = self.payoff.put
 
-        if th_phys is None:
+        if th is None:
             return payoff_fn(spot)
 
         variance_seed = (
             variance_inputs if variance_inputs is not None else np.zeros_like(spot)
         )
         mean_variance = self.dynamics.mean_variance(
-            th_phys,
+            th,
             variance_seed,
             config=self.config,
         )
-        return price_fn(th_phys, spot, mean_variance)
+        mean_rate = getattr(self.dynamics, "mean_rate", None)
+        if mean_rate is None:
+            return price_fn(th, spot, mean_variance)
+        # A European value at rate R is the payoff-rate value at the rescaled spot.
+        growth = np.exp((mean_rate(th, state[2]) - self.payoff.mkt.r) * th)
+        return price_fn(th, spot * growth, mean_variance) / growth
 
     def initial_condition(self) -> np.ndarray:
         """Initial spatial values from the payoff."""
@@ -219,17 +225,15 @@ class SpaceSolver:
         return np.asarray(natural, dtype=float) + np.asarray(source, dtype=float)
 
     def dirichlet(self, th: float) -> np.ndarray:
-        """Return nodal Dirichlet values at time ``th``.
+        """Return nodal Dirichlet values at time to maturity ``th``.
 
         Dirichlet elimination consumes one value per degree of freedom, so this
         evaluates the boundary oracle at ``Vh.doflocs`` instead of using an
         ``L2`` projection that can smear endpoint values.
         """
 
-        th_phys = float(np.asarray(self.transform.untransform_time(th)))
         return np.asarray(
-            self._projected_payoff(self.Vh.doflocs, th_phys=th_phys),
-            dtype=float,
+            self._projected_payoff(self.Vh.doflocs, th=float(th)), dtype=float
         )
 
     def variance_domain_diagnostics(

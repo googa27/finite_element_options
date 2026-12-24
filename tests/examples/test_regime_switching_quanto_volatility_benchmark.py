@@ -327,46 +327,22 @@ def test_any_nonconverged_markov_refit_fails_baseline_closed(
         fit_markov_baseline,
     )
 
-    class FakeModel:
-        param_names = [
-            "const[0]",
-            "const[1]",
-            "sigma2[0]",
-            "sigma2[1]",
-            "ar.L1[0]",
-            "ar.L1[1]",
-            "ar.L2[0]",
-            "ar.L2[1]",
-        ]
-
-    class FakeFitted:
-        k_regimes = 2
-        model = FakeModel()
-        params = np.array([0.0, 1.0, 0.5, 0.5, 0.1, 0.1, 0.0, 0.0])
-        smoothed_marginal_probabilities = np.array([[0.6, 0.4]])
-        regime_transition = np.array([[[0.8], [0.1]], [[0.2], [0.9]]])
-
-        def __init__(self, converged: bool) -> None:
-            self.mle_retvals = {"converged": converged}
-
-    class FakeMarkovAutoregression:
+    class FakeMarkovAutoregression(module.MarkovAutoregression):
         fit_count = 0
-
-        def __init__(self, data, **kwargs) -> None:  # type: ignore[no-untyped-def]
-            self.data = data
-            self.kwargs = kwargs
 
         def fit(self, **kwargs):  # type: ignore[no-untyped-def]
             del kwargs
             type(self).fit_count += 1
-            return FakeFitted(converged=type(self).fit_count == 1)
+            fitted = self.smooth(self.start_params)
+            fitted.mle_retvals = {"converged": type(self).fit_count == 1}
+            return fitted
 
     monkeypatch.setattr(module, "MarkovAutoregression", FakeMarkovAutoregression)
 
     result = fit_markov_baseline(
-        np.linspace(-0.2, 0.2, 14),
-        [RollingBoundary(0, 10, 10, 12), RollingBoundary(2, 12, 12, 14)],
-        VolatilityBenchmarkConfig(rolling_window=10, holdout_size=4, refit_block=2),
+        np.random.default_rng(5).normal(size=44),
+        [RollingBoundary(0, 40, 40, 42), RollingBoundary(2, 42, 42, 44)],
+        VolatilityBenchmarkConfig(rolling_window=40, holdout_size=4, refit_block=2),
     )
 
     assert result.fit_count == 2
@@ -474,48 +450,41 @@ def test_arch_candidate_uses_analytic_one_step_distribution_forecasts(
     assert result.mean_predictive_log_score == -0.25
 
 
+def _markov_ar2(data: np.ndarray):  # type: ignore[no-untyped-def]
+    module = pytest.importorskip(
+        "statsmodels.tsa.regime_switching.markov_autoregression"
+    )
+    return module.MarkovAutoregression(
+        data,
+        k_regimes=2,
+        order=2,
+        trend="c",
+        switching_ar=True,
+        switching_trend=True,
+        switching_variance=True,
+    )
+
+
+# p[0->0], p[1->0], const, sigma2, ar.L1, ar.L2
+_MARKOV_PARAMS = np.array([0.95, 0.08, 0.0, 4.0, 0.25, 0.5, 0.5, 0.4, 0.1, 0.2])
+
+
+@pytest.mark.calibration
 @pytest.mark.validation
 def test_markov_forecast_filters_holdout_without_future_leakage() -> None:
     """Changing y_t updates t+1 Markov forecasts but cannot alter the t forecast."""
 
     from finite_element_options.examples.regime_switching_quanto.adoption.volatility_markov import (
         markov_forecast,
-        statsmodels_row_stochastic_transition,
-        update_markov_probabilities,
     )
 
-    class FakeModel:
-        param_names = [
-            "const[0]",
-            "const[1]",
-            "sigma2[0]",
-            "sigma2[1]",
-            "ar.L1[0]",
-            "ar.L1[1]",
-            "ar.L2[0]",
-            "ar.L2[1]",
-        ]
-
-    class FakeFitted:
-        k_regimes = 2
-        model = FakeModel()
-        params = np.array([0.0, 4.0, 0.25, 0.25, 0.5, 0.5, 0.0, 0.0])
-        smoothed_marginal_probabilities = np.array([[0.5, 0.5]])
-        # statsmodels orientation: [next_regime, previous_regime, time]
-        regime_transition = np.array([[[0.7], [0.2]], [[0.3], [0.8]]])
-
-    transition = statsmodels_row_stochastic_transition(FakeFitted())
-    np.testing.assert_allclose(transition, np.array([[0.7, 0.3], [0.2, 0.8]]))
-    np.testing.assert_allclose(transition.sum(axis=1), np.ones(2))
-    np.testing.assert_allclose(np.array([1.0, 0.0]) @ transition, np.array([0.7, 0.3]))
-
-    low_path = np.array([1.0, 1.0])
-    high_path = np.array([5.0, 1.0])
+    train = np.array([0.1, -0.2, 0.3, 0.0, 4.1, 3.8, 4.2, 1.0, 2.0])
+    fitted = _markov_ar2(train).smooth(_MARKOV_PARAMS)
     low_mean, low_variance, low_log, low_var = markov_forecast(
-        FakeFitted(), np.array([1.0, 2.0]), low_path, 0.05
+        fitted, train, np.array([1.0, 1.0]), 0.05
     )
     high_mean, high_variance, high_log, high_var = markov_forecast(
-        FakeFitted(), np.array([1.0, 2.0]), high_path, 0.05
+        fitted, train, np.array([5.0, 1.0]), 0.05
     )
 
     np.testing.assert_allclose(low_mean[0], high_mean[0])
@@ -524,16 +493,131 @@ def test_markov_forecast_filters_holdout_without_future_leakage() -> None:
     assert low_log[0] != high_log[0]
     assert low_mean[1] != high_mean[1]
 
-    first_prior = np.array([0.5, 0.5]) @ transition
-    first_component_mean = np.array([1.0, 5.0])
-    low_filter = update_markov_probabilities(
-        first_prior, low_path[0], first_component_mean, np.array([0.25, 0.25])
+
+@pytest.mark.calibration
+@pytest.mark.validation
+def test_markov_forecast_is_the_statsmodels_one_step_density() -> None:
+    """AR terms act on deviations from lagged regime means, not on raw lags."""
+
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_markov import (
+        markov_forecast,
     )
-    high_filter = update_markov_probabilities(
-        first_prior, high_path[0], first_component_mean, np.array([0.25, 0.25])
+
+    rng = np.random.default_rng(11)
+    regime = np.repeat([0, 1, 0, 1, 0, 1], 25)
+    response = 4.0 * regime + rng.normal(scale=0.6, size=regime.size)
+    train, holdout = response[:110], response[110:]
+    reference = _markov_ar2(response)
+
+    mean, _, log_score, _ = markov_forecast(
+        _markov_ar2(train).smooth(_MARKOV_PARAMS), train, holdout, 0.05
     )
-    assert low_filter[0] > 0.99
-    assert high_filter[1] > 0.99
+
+    np.testing.assert_allclose(
+        log_score, reference.filter(_MARKOV_PARAMS).llf_obs[-40:], rtol=1.0e-9
+    )
+    np.testing.assert_allclose(
+        mean,
+        reference.predict(_MARKOV_PARAMS, probabilities="predicted")[-40:],
+        rtol=1.0e-9,
+    )
+
+
+@pytest.mark.validation
+@pytest.mark.parametrize(
+    ("challenger_qlike", "baseline_qlike", "decision"),
+    [
+        (1.20, 1.30, "promote"),
+        (1.26, 1.30, "reject"),
+        (-1.00, -1.04, "reject"),
+        (-1.20, -1.04, "promote"),
+    ],
+)
+def test_qlike_gate_requires_five_percent_improvement_for_either_sign(
+    challenger_qlike: float, baseline_qlike: float, decision: str
+) -> None:
+    """QLIKE averages log variances, so daily log returns can make it negative."""
+
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_benchmark import (
+        _promotion_decision,
+    )
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_contracts import (
+        CandidateBenchmarkResult,
+        MarkovBaselineResult,
+        VarDiagnostics,
+    )
+
+    coverage = VarDiagnostics(0.05, 6, 0.05, 0.0, 0.0, 1.0)
+    stability = {"available": True, "l1_relative_first_last": 0.1}
+    candidate = CandidateBenchmarkResult(
+        "GJR-GARCH",
+        "student-t",
+        True,
+        None,
+        6,
+        challenger_qlike,
+        -1.0,
+        coverage,
+        stability,
+    )
+    baseline = MarkovBaselineResult(
+        "markov",
+        "mixture",
+        3,
+        2,
+        True,
+        None,
+        6,
+        baseline_qlike,
+        -1.2,
+        coverage,
+        stability,
+        "",
+    )
+
+    assert _promotion_decision([candidate], baseline).decision == decision
+
+
+@pytest.mark.calibration
+@pytest.mark.validation
+def test_markov_high_volatility_probability_is_dated_by_its_variance(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The probability must describe the day it is stored at, not the next one."""
+
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_contracts import (
+        VolatilityBenchmarkConfig,
+    )
+    from finite_element_options.examples.regime_switching_quanto.adoption.volatility_markov import (
+        full_markov_high_volatility_probability,
+    )
+
+    rng = np.random.default_rng(0)
+    turbulent = np.zeros(3000, dtype=int)
+    for t in range(1, turbulent.size):
+        turbulent[t] = rng.random() < (0.8 if turbulent[t - 1] else 0.1)
+    response = rng.normal(size=turbulent.size) * np.where(turbulent, 3.0, 0.5)
+    truth = np.array([0.9, 0.2, 0.0, 0.0, 0.25, 9.0, 0.0, 0.0, 0.0, 0.0])
+
+    def smooth_at_truth(self, **_):  # type: ignore[no-untyped-def]
+        fitted = self.smooth(truth)
+        fitted.mle_retvals = {"converged": True}
+        return fitted
+
+    monkeypatch.setattr(type(_markov_ar2(response)), "fit", smooth_at_truth)
+    result = full_markov_high_volatility_probability(
+        response,
+        VolatilityBenchmarkConfig(rolling_window=60, holdout_size=2, markov_regimes=2),
+    )
+
+    probability = np.asarray(result.probability)
+    assert np.isnan(probability[:3]).all() and np.isfinite(probability[3:]).all()
+    mismatch = [
+        np.mean((probability[4:-1] > 0.5) != turbulent[4 + lag : 2999 + lag])
+        for lag in (-1, 0, 1)
+    ]
+    assert mismatch[1] < 0.09
+    assert min(mismatch[0], mismatch[2]) > 1.5 * mismatch[1]
 
 
 @pytest.mark.validation

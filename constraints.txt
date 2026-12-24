@@ -13,7 +13,7 @@ cryptography>=50.0.0
 streamlit>=1.66.1,<2
 pillow>=13,<14
 certifi>=2026.10.19
-filelock>=4.2.1
+filelock>=4.3.0
 setuptools>=84.1.0
 urllib3>=2.8.0
 # Ruff 0.13+ expands default lint enforcement for the historical source tree;

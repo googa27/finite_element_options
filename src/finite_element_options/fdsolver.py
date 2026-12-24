@@ -202,7 +202,7 @@ class FDSolver:
         boundary uses the affine Black-Scholes far-field
         ``S_max exp(-q tau) - K exp(-r tau)`` clamped at zero for finite
         boundary/no-arbitrage safety; the low-put boundary uses
-        ``K exp(-r tau)``.
+        ``K exp(-r tau) - S_min exp(-q tau)`` with the same clamp.
         """
         tau = float(th)
         if not np.isfinite(tau) or tau < 0.0:
@@ -220,7 +220,10 @@ class FDSolver:
                 0.0,
             )
         else:
-            values[0] = strike * np.exp(-rate * tau)
+            values[0] = max(
+                strike * np.exp(-rate * tau) - self.s_grid[0] * np.exp(-carry * tau),
+                0.0,
+            )
             values[-1] = 0.0
         return values
 
